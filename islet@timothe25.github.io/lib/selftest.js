@@ -375,6 +375,8 @@ export async function run(controller, dir) {
             {
                 const w = a => `${Math.round(a.allocation.get_width())}`;
                 const hexLabel = capture._formatButtons.hex.child.get_last_child();
+                expect(`the colour code is laid out (${w(capture._code)} px)`, capture._code.allocation.get_width() > 40 &&
+                    capture._code.get_parent().allocation.get_width() < 1000);
                 note(`eyedropper: panel ${w(capture.actor)}, code “${capture._code.child.text}” ${w(capture._code)}/${w(capture._code.child)}, ` +
                     `hex “${hexLabel.text}” ${w(capture._formatButtons.hex)}/${w(hexLabel)}, text box ${w(capture._code.get_parent())}, ` +
                     `code opacity ${capture._code.child.opacity} visible ${capture._code.child.visible}`);
