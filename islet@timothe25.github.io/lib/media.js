@@ -166,16 +166,24 @@ class Player extends EventEmitter {
             });
     }
 
+    _call(method) {
+        if (!this._player) {
+            console.warn(`Islet: ${this.busName} is not ready for ${method}`);
+            return;
+        }
+        this._player[`${method}Async`]().catch(e => console.warn(`Islet: ${method} on ${this.busName}: ${e.message}`));
+    }
+
     playPause() {
-        this._player?.PlayPauseAsync().catch(() => {});
+        this._call('PlayPause');
     }
 
     next() {
-        this._player?.NextAsync().catch(() => {});
+        this._call('Next');
     }
 
     previous() {
-        this._player?.PreviousAsync().catch(() => {});
+        this._call('Previous');
     }
 
     seek(fraction) {
