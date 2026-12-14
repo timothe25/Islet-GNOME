@@ -336,18 +336,17 @@ export async function run(controller, dir) {
             // While opening, the content's centre must not move (no shiver).
             island.close();
             await wait(800);
+            // Measured on every frame actually painted.
             const centres = [];
-            const sampler = GLib.timeout_add(GLib.PRIORITY_HIGH, 8, () => {
+            const sampler = global.stage.connect('after-paint', () => {
                 if (island._openLayer.visible) {
-                    const [ok, box] = [true, island._openLayer.get_transformed_extents()];
-                    if (ok)
-                        centres.push(box.get_x() + box.get_width() / 2);
+                    const box = island._openLayer.get_transformed_extents();
+                    centres.push(box.get_x() + box.get_width() / 2);
                 }
-                return GLib.SOURCE_CONTINUE;
             });
             controller.open('timer');
             await wait(900);
-            GLib.source_remove(sampler);
+            global.stage.disconnect(sampler);
             const rounded = centres.map(c => Math.round(c));
             note(`open centres: ${rounded.filter((c, i) => i === 0 || c !== rounded[i - 1]).join(' → ')} (island ${island.state}, width ${island._openLayer.width})`);
             const spread = centres.length ? Math.max(...centres) - Math.min(...centres) : 0;
@@ -391,6 +390,7 @@ export async function run(controller, dir) {
             await waitFor(() => !['checking', 'signing-in'].includes(claudeTab._claude.account), 5000);
             claudeTab._claude.account = 'ready';
             claudeTab._claude.emit('account');
+            await wait(400); // the input row was just shown: laid out on the next frame
             note(`claude: account ${claudeTab._claude.account}, input ${claudeTab._input.visible}, ` +
                 `button mapped ${claudeTab._optionsButton.mapped} at ${claudeTab._optionsButton.get_transformed_position()}`);
             await clickActor(claudeTab._optionsButton);
