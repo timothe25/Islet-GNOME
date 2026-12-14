@@ -443,6 +443,8 @@ export const Island = GObject.registerClass({
     }
 
     _onCaptured(event) {
+        if (this.debug && event.type() === Clutter.EventType.KEY_PRESS)
+            console.log(`Islet selftest: key ${event.get_key_symbol()} reached the island (${this._state})`);
         if (event.type() === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape &&
             this._state === State.OPEN) {
             this.close();

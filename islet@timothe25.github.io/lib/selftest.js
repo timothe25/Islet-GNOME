@@ -94,7 +94,8 @@ export async function run(controller, dir) {
             note(`screenshot ${name} failed: ${e.message}`);
         }
         stream.close(null);
-        note(`shot ${name} (island ${controller.island.state} ${controller.island.width}x${controller.island.height})`);
+        const island = controller._extension._controller?.island ?? controller.island;
+        note(`shot ${name} (island ${island.state})`);
     };
 
     const step = async (name, fn) => {
@@ -121,6 +122,7 @@ export async function run(controller, dir) {
         await wait(800);
         await shot('01-idle', 60);
 
+        controller.island.debug = true;
         // Real input: hover, click to open, click outside to close, right click.
         await step('input', async () => {
             const backend = global.stage.context?.get_backend?.() ?? Clutter.get_default_backend();
@@ -177,7 +179,13 @@ export async function run(controller, dir) {
             note(`key focus: ${global.stage.get_key_focus()}`);
             expect(`typing goes into the note (“${typed}”)`, typed === 'Hello');
             await key(Clutter.KEY_Escape);
-            expect('Escape closes the island', controller.island.state !== 'open');
+            expect('Escape closes the island (typing in a note)', controller.island.state !== 'open');
+            controller.island.close();
+            await wait(400);
+            await click(...center);
+            await key(Clutter.KEY_Escape);
+            expect('Escape closes the island (no text field)', controller.island.state !== 'open');
+            controller.island.close();
             controller.notes.remove(controller.notes.notes[0]);
             pointer.notify_absolute_motion(t(), monitor.x + 300, monitor.y + 600);
             await wait(300);
