@@ -112,25 +112,50 @@ export const OpenPanel = GObject.registerClass({
         }
         const order = this.visibleTabs;
         const direction = Math.sign(order.indexOf(id) - order.indexOf(this._current)) || 1;
-        if (previous) {
-            previous.onHide?.();
+        // Transitions never finish on an actor that isn't on screen: while the
+        // island is closed, switch at once, or the old page would stay over the new.
+        const animate = this.mapped && St.Settings.get().enable_animations;
+        previous?.onHide?.();
+        this._current = id;
+        for (const tab of this._tabs.values()) {
+            const actor = tab.actor;
+            if (tab === next || (tab === previous && animate))
+                continue;
+            actor.remove_all_transitions();
+            actor.visible = false;
+            actor.opacity = 255;
+            actor.translation_x = 0;
+        }
+        if (previous && animate) {
             const actor = previous.actor;
             actor.remove_all_transitions();
+            // Gone for the pointer at once, faded out for the eye.
+            actor.reactive = false;
             actor.ease({opacity: 0, translation_x: -direction * 24, duration: 140,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                 onStopped: () => {
-                    if (this._current !== previous.id)
+                    actor.reactive = true;
+                    if (this._current !== previous.id) {
                         actor.visible = false;
+                        actor.opacity = 255;
+                    }
                     actor.translation_x = 0;
                 }});
         }
-        this._current = id;
         const actor = next.actor;
         actor.remove_all_transitions();
         actor.visible = true;
-        actor.opacity = 0;
-        actor.translation_x = direction * 24;
-        actor.ease({opacity: 255, translation_x: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+        actor.reactive = true;
+        if (animate) {
+            actor.opacity = 0;
+            actor.translation_x = direction * 24;
+            actor.ease({opacity: 255, translation_x: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+        } else {
+            actor.opacity = 255;
+            actor.translation_x = 0;
+        }
+        // The page shown on top of the others.
+        this._stack.set_child_above_sibling(actor, null);
         this._title.text = next.title;
         this._syncButtons();
         next.onShow?.();
