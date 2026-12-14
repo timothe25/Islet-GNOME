@@ -86,3 +86,19 @@ jobs:
         with:
           name: dist
           path: dist
+
+  install-script:
+    name: One-line installer (latest release)
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - run: dnf -y -q install gnome-shell glib2 curl >/dev/null
+      - uses: actions/checkout@v4
+      - name: Run install.sh as a user would
+        env:
+          GSETTINGS_BACKEND: keyfile
+        run: |
+          bash install.sh
+          test -f "$HOME/.local/share/gnome-shell/extensions/islet@timothe25.github.io/extension.js"
+          gsettings get org.gnome.shell enabled-extensions | grep -q 'islet@timothe25.github.io'
+          echo "installed and enabled for next login"
