@@ -411,6 +411,7 @@ export const Island = GObject.registerClass({
         }
         this._grab = grab;
         this._capturedId = this._root.connect('captured-event', (_a, event) => this._onCaptured(event));
+        this._keyId = this._root.connect('key-press-event', (_a, event) => this._onCaptured(event));
         this._go(State.OPEN);
         this.emit('opened');
         return true;
@@ -421,7 +422,8 @@ export const Island = GObject.registerClass({
             return;
         if (this._capturedId) {
             this._root.disconnect(this._capturedId);
-            this._capturedId = 0;
+            this._root.disconnect(this._keyId);
+            this._capturedId = this._keyId = 0;
         }
         if (this._grab) {
             Main.popModal(this._grab);
@@ -441,7 +443,8 @@ export const Island = GObject.registerClass({
     }
 
     _onCaptured(event) {
-        if (event.type() === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape) {
+        if (event.type() === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape &&
+            this._state === State.OPEN) {
             this.close();
             return Clutter.EVENT_STOP;
         }

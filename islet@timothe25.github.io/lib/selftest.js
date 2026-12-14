@@ -13,6 +13,7 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 
+import Gettext from 'gettext';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {Controller} from './controller.js';
@@ -111,7 +112,9 @@ export async function run(controller, dir) {
         note(`GNOME Shell ${Config.PACKAGE_VERSION}, scale ${scale}, monitor ${monitor.width}x${monitor.height}`);
         note(`language ${GLib.get_language_names().join(',')}: “Home” → “${_('Home')}”, ` +
             `locale dir ${GLib.file_test(`${controller._extension.path}/locale/fr/LC_MESSAGES/islet.mo`, GLib.FileTest.EXISTS)}, ` +
-            `LANGUAGE=${GLib.getenv('LANGUAGE')} LC_ALL=${GLib.getenv('LC_ALL')} LC_MESSAGES=${GLib.getenv('LC_MESSAGES')}`);
+            `LANGUAGE=${GLib.getenv('LANGUAGE')} LC_ALL=${GLib.getenv('LC_ALL')} LC_MESSAGES=${GLib.getenv('LC_MESSAGES')}, ` +
+            `dgettext islet “${Gettext.dgettext('islet', 'Home')}”, gnome-shell “${Gettext.dgettext('gnome-shell', 'Settings')}”, ` +
+            `setlocale ${Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null)}`);
         // GNOME's own start-up notifications (privileged user…) would sit in the way.
         controller._banners = [];
         controller._dismissBanner();
@@ -171,6 +174,7 @@ export async function run(controller, dir) {
             for (const c of 'Hello')
                 await key(c.charCodeAt(0));
             const typed = controller.notes.notes[0]?.text ?? '';
+            note(`key focus: ${global.stage.get_key_focus()}`);
             expect(`typing goes into the note (“${typed}”)`, typed === 'Hello');
             await key(Clutter.KEY_Escape);
             expect('Escape closes the island', controller.island.state !== 'open');
