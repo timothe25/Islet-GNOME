@@ -247,6 +247,14 @@ export async function run(controller, dir) {
             await wait(800);
             const home = controller.panel.tab('home')._player;
             const before = media.current.status;
+            {
+                const [px, py] = home._play.get_transformed_position();
+                const picked = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, px + 23, py + 23);
+                const chain = [];
+                for (let a = picked; a && chain.length < 8; a = a.get_parent())
+                    chain.push(`${a.constructor.name}.${a.style_class ?? ''}`);
+                note(`picked at the play button: ${chain.join(' < ')}`);
+            }
             let clicked = 0;
             home._play.connectObject('clicked', () => clicked++, home);
             await clickActor(home._play);
