@@ -62,23 +62,12 @@ vec2 texel = 1.0 / size;
 vec2 refracted = uv * size - n * lens * band * 1.15;
 vec2 dispersion = n * lens * 2.6 * u_scale;
 
-// Frosted: the background is captured at an eighth of its size (filtering
-// spreads it), and a Gaussian over that softens it into a smooth haze.
-float spread = 9.0 * u_scale;
-vec3 acc = vec3(0.0);
-float total = 0.0;
-for (int i = -1; i <= 1; i++) {
-    for (int j = -1; j <= 1; j++) {
-        vec2 o = vec2(float(i), float(j)) * spread;
-        float w = (i == 0 && j == 0) ? 0.25 : ((i == 0 || j == 0) ? 0.125 : 0.0625);
-        vec2 base = refracted + o;
-        acc.r += texture2D(cogl_sampler0, clamp((base - dispersion) * texel, 0.0, 1.0)).r * w;
-        acc.g += texture2D(cogl_sampler0, clamp(base * texel, 0.0, 1.0)).g * w;
-        acc.b += texture2D(cogl_sampler0, clamp((base + dispersion) * texel, 0.0, 1.0)).b * w;
-        total += w;
-    }
-}
-vec3 col = acc / total;
+// The background arrives already frosted (GNOME's Gaussian blur on the
+// capture): here it is only bent, and split a little into its colours.
+vec3 col = vec3(
+    texture2D(cogl_sampler0, clamp((refracted - dispersion) * texel, 0.0, 1.0)).r,
+    texture2D(cogl_sampler0, clamp(refracted * texel, 0.0, 1.0)).g,
+    texture2D(cogl_sampler0, clamp((refracted + dispersion) * texel, 0.0, 1.0)).b);
 
 // Vibrancy, then the glass's own tint (dark or light).
 float luma = dot(col, vec3(0.299, 0.587, 0.114));
@@ -150,6 +139,15 @@ export class Glass {
         this.actor = new Clutter.Actor({visible: false, opacity: 0, clip_to_allocation: true});
         this._snapshot = new Clutter.Actor();
         this._snapshot.set_content_scaling_filters(Clutter.ScalingFilter.TRILINEAR, Clutter.ScalingFilter.LINEAR);
+        // Frosting: GNOME's own Gaussian blur (the lock screen's), on the capture only.
+        try {
+            this._blur = new Shell.BlurEffect({mode: Shell.BlurMode.ACTOR, brightness: 1.0});
+            this._blurRadius(24);
+            this._snapshot.add_effect_with_name('islet-frost', this._blur);
+        } catch (e) {
+            console.warn(`Islet: no blur for Liquid Glass: ${e.message}`);
+            this._blur = null;
+        }
         this.actor.add_child(this._snapshot);
         this._values = {};
         this.effect = null;
@@ -163,6 +161,16 @@ export class Glass {
         }
         this._light = [-0.45, -0.9];
         this._lightGoal = [-0.45, -0.9];
+    }
+
+    _blurRadius(radius) {
+        // GNOME 46 calls it "radius"; older builds called it "sigma".
+        if (!this._blur)
+            return;
+        if ('radius' in this._blur)
+            this._blur.radius = radius;
+        else
+            this._blur.sigma = radius / 2;
     }
 
     get available() {
@@ -187,6 +195,10 @@ export class Glass {
         changed = this._set('u_w', width) || changed;
         changed = this._set('u_h', height) || changed;
         changed = this._set('u_r', radius) || changed;
+        if (this._scale !== scale) {
+            this._scale = scale;
+            this._blurRadius(Math.round(26 * scale));
+        }
         changed = this._set('u_scale', scale) || changed;
         changed = this._set('u_dark', dark ? 1 : 0) || changed;
         changed = this._set('u_alpha', 1) || changed;
