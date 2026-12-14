@@ -11,6 +11,7 @@ import St from 'gi://St';
 import Cairo from 'cairo';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 
 import Gettext from 'gettext';
@@ -117,6 +118,10 @@ export async function run(controller, dir) {
             `dgettext islet “${Gettext.dgettext('islet', 'Home')}”, gnome-shell “${Gettext.dgettext('gnome-shell', 'Settings')}”, ` +
             `setlocale ${Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null)}`);
         // GNOME's own start-up notifications (privileged user…) would sit in the way.
+        for (const source of Main.messageTray.getSources()) {
+            for (const n of [...source.notifications])
+                n.destroy();
+        }
         controller._banners = [];
         controller._dismissBanner();
         await wait(800);
@@ -151,6 +156,11 @@ export async function run(controller, dir) {
             const [cw, ch] = clock.get_transformed_size();
             const center = [cx + cw / 2, cy + ch / 2];
 
+            // A new virtual pointer's first motion makes no crossing: move it once first.
+            pointer.notify_absolute_motion(t(), monitor.x + 300, monitor.y + 500);
+            await wait(300);
+            pointer.notify_absolute_motion(t(), center[0] - 40, center[1]);
+            await wait(150);
             pointer.notify_absolute_motion(t(), ...center);
             await wait(400);
             note(`hover: island ${controller.island.hover}, island at ${controller.island.get_transformed_position()} ` +
@@ -220,8 +230,24 @@ export async function run(controller, dir) {
         // Notification banner.
         await step('notification', async () => {
             await wait(1800);
-            Main.notify('Alice Martin', 'On se retrouve à 18 h devant la gare ?');
+            const notify = (app, iconName, title, body) => {
+                try {
+                    const source = new MessageTray.Source({title: app, iconName});
+                    Main.messageTray.add(source);
+                    source.addNotification(new MessageTray.Notification({source, title, body}));
+                } catch (e) {
+                    note(`app notification: ${e.message}`);
+                    Main.notify(title, body);
+                }
+            };
+            notify('Fractal', 'chat-message-new-symbolic', 'Alice Martin', 'On se retrouve à 18 h devant la gare ?');
             await shot('05-banner-notification', 110);
+            controller._dismissBanner();
+            notify('Calendrier', 'x-office-calendar-symbolic', 'Réunion de projet', 'Dans 15 minutes · Salle B204');
+            await wait(300);
+            controller._dismissBanner();
+            notify('Fichiers', 'folder-download-symbolic', 'Téléchargement terminé', 'rapport-final.pdf');
+            await wait(300);
             controller._dismissBanner();
         });
 
@@ -275,6 +301,12 @@ export async function run(controller, dir) {
                     controller.open(tab);
                     await shot(`10-${theme}-${tab}`, 340);
                 });
+                if (theme === 'dark' && tab === 'notes') {
+                    await step('sketch', async () => {
+                        controller.panel.tab('notes')._select(controller.notes.notes.find(n => n.kind === 'sketch'));
+                        await shot(`10-${theme}-sketch`, 340);
+                    });
+                }
                 if (theme === 'light' && tab === 'claude')
                     break;
             }
