@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - run: dnf -y -q install gnome-shell glib2 gettext zip python3 gh git >/dev/null
+      - uses: actions/checkout@v4
+      - name: Check the version
+        run: |
+          VERSION="$(python3 -c "import json; print(json.load(open('islet@timothe25.github.io/metadata.json'))['version-name'])")"
+          [ "v$VERSION" = "$GITHUB_REF_NAME" ] || { echo "metadata.json says $VERSION, tag is $GITHUB_REF_NAME"; exit 1; }
+      - name: Build
+        run: ./scripts/pack.sh
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          NOTES="$(awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2)"
+          gh release create "$GITHUB_REF_NAME" --title "Islet $GITHUB_REF_NAME" --notes "$NOTES" \
+            dist/islet@timothe25.github.io.zip dist/islet@timothe25.github.io.zip.sha256 dist/islet-ego.zip
