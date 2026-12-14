@@ -410,8 +410,10 @@ export const Island = GObject.registerClass({
             return false;
         }
         this._grab = grab;
-        this._capturedId = this._root.connect('captured-event', (_a, event) => this._onCaptured(event));
-        this._keyId = this._root.connect('key-press-event', (_a, event) => this._onCaptured(event));
+        // Clutter skips non-reactive actors when delivering events: keys are
+        // watched on the island itself, which takes the keyboard focus.
+        this._capturedId = this.connect('captured-event', (_a, event) => this._onCaptured(event));
+        this.grab_key_focus();
         this._go(State.OPEN);
         this.emit('opened');
         return true;
@@ -421,9 +423,8 @@ export const Island = GObject.registerClass({
         if (this._state !== State.OPEN)
             return;
         if (this._capturedId) {
-            this._root.disconnect(this._capturedId);
-            this._root.disconnect(this._keyId);
-            this._capturedId = this._keyId = 0;
+            this.disconnect(this._capturedId);
+            this._capturedId = 0;
         }
         if (this._grab) {
             Main.popModal(this._grab);
