@@ -34,15 +34,18 @@ export function setIconsDir(path) {
  * display to each actor.
  */
 export function setPointerCursor(actor, on) {
-    if (actor.set_cursor_type) {
+    // GNOME 50+: per actor.
+    if (actor.set_cursor_type && Clutter.CursorType?.POINTER !== undefined) {
         actor.set_cursor_type(on ? Clutter.CursorType.POINTER : Clutter.CursorType.INHERIT);
         return;
     }
-    try {
-        global.display.set_cursor(on ? Meta.Cursor.POINTING_HAND : Meta.Cursor.DEFAULT);
-    } catch {
-        // No cursor API: nothing to do.
-    }
+    // GNOME 46–49: for the whole display, and the name changed in 48. An invalid
+    // cursor makes mutter abort: never pass one that this version lacks.
+    const pointer = Meta.Cursor?.POINTER ?? Meta.Cursor?.POINTING_HAND;
+    const normal = Meta.Cursor?.DEFAULT;
+    if (pointer === undefined || normal === undefined || !global.display.set_cursor)
+        return;
+    global.display.set_cursor(on ? pointer : normal);
 }
 
 /** One of Islet's own symbolic icons, recoloured like system ones. */

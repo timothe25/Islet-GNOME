@@ -512,7 +512,10 @@ export const Island = GObject.registerClass({
      */
     _syncHover() {
         const hover = this.hover && this._state !== State.OPEN;
-        setPointerCursor(this, hover);
+        if (hover !== this._pointer) {
+            this._pointer = hover;
+            setPointerCursor(this, hover);
+        }
 
         const peek = hover && this._state === State.IDLE;
         if (peek !== this._peek) {
