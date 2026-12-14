@@ -55,6 +55,8 @@ export class Controller {
     constructor(extension) {
         this._extension = extension;
         this._settings = extension.getSettings();
+        // The preferences compare it with the installed files (an update waits for the next login).
+        this._settings.set_string('running-version', extension.metadata['version-name'] ?? '');
         setIconsDir(`${extension.path}/icons`);
         this._injections = new InjectionManager();
         this._banners = [];

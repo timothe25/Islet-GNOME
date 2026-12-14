@@ -109,3 +109,6 @@ jobs:
           test -f "$HOME/.local/share/gnome-shell/extensions/islet@timothe25.github.io/extension.js"
           gsettings get org.gnome.shell enabled-extensions | grep -q 'islet@timothe25.github.io'
           echo "installed and enabled for next login"
+          # Run again: an update (here the same version) is recognised.
+          bash install.sh | tee second.txt
+          grep -q "déjà la dernière version" second.txt

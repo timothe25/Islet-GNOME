@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.1.1 – 2026-12-14
+
+- **Liquid Glass « ne fonctionnait pas » après une mise à jour** : GNOME garde l'ancienne version de l'extension en mémoire jusqu'à la reconnexion, alors que la fenêtre des réglages charge déjà la nouvelle. Le menu proposait donc Liquid Glass à une version qui ne le connaissait pas, et le script d'installation annonçait à tort « installé et activé ».
+  - Le script d'installation reconnaît une mise à jour (« Islet est mis à jour (1.0.3 → 1.1.1) ») et demande de se déconnecter puis se reconnecter.
+  - Les réglages affichent un bandeau quand la version installée n'est pas celle qui tourne.
+  - Les tests activent Liquid Glass depuis un autre processus, comme le fait la fenêtre des réglages.
+
 ## 1.1.0 – 2026-12-14
 
 - **Liquid Glass** (Réglages → Apparence → Matière) : l'île ouverte et les bannières deviennent une plaque de verre sur ce qu'il y a derrière, fenêtres comprises. Givre par le flou gaussien de GNOME, bord-lentille qui courbe et grossit l'arrière-plan avec une légère dispersion des couleurs, reflet spéculaire qui s'oriente vers le pointeur, liseré lumineux, forme calculée dans un shader et déformée image par image avec l'île. GNOME 46 à 51.

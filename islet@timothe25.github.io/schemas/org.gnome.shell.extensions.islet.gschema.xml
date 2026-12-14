@@ -110,6 +110,7 @@
     </key>
 
     <!-- State -->
+    <key name="running-version" type="s"><default>''</default><summary>Version of Islet that GNOME Shell is running</summary></key>
     <key name="color-history" type="as"><default>[]</default><summary>Recently picked colours</summary></key>
     <key name="color-format" type="s">
       <choices><choice value="hex"/><choice value="rgb"/><choice value="hsl"/></choices>

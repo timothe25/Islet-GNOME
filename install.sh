@@ -31,8 +31,25 @@ curl -fsSL -o "$TMP/$UUID.zip" "$BASE/$UUID.zip"
 curl -fsSL -o "$TMP/$UUID.zip.sha256" "$BASE/$UUID.zip.sha256"
 (cd "$TMP" && sha256sum -c "$UUID.zip.sha256" >/dev/null) || fail "Empreinte incorrecte : téléchargement annulé."
 
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
+version_of() { grep -o '"version-name": *"[^"]*"' "$1/metadata.json" 2>/dev/null | sed 's/.*"\([^"]*\)"$/\1/'; }
+BEFORE="$(version_of "$DEST")"
+
 say "Installation…"
 gnome-extensions install --force "$TMP/$UUID.zip"
+AFTER="$(version_of "$DEST")"
+
+# Une mise à jour : GNOME garde l'ancienne version en mémoire jusqu'à la reconnexion.
+if [ -n "$BEFORE" ]; then
+  if [ "$BEFORE" = "$AFTER" ]; then
+    say "Islet $AFTER est déjà la dernière version."
+  else
+    say "Islet est mis à jour ($BEFORE → $AFTER)."
+    say "Déconnectez-vous puis reconnectez-vous pour utiliser la nouvelle version : GNOME garde l'ancienne en mémoire jusque-là."
+  fi
+  gsettings set org.gnome.shell disable-user-extensions false 2>/dev/null || true
+  exit 0
+fi
 
 # Activée tout de suite si GNOME la connaît déjà, sinon à la prochaine session.
 if ! gnome-extensions enable "$UUID" 2>/dev/null; then

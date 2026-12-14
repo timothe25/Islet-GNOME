@@ -484,7 +484,13 @@ export async function run(controller, dir) {
             group.add_child(words);
             words.set_position(backdrop.x + 300 * scale, 150 * scale);
             global.window_group.add_child(group);
-            controller._settings.set_string('material', 'glass');
+            // From another process, like the preferences window does.
+            const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
+            launcher.setenv('GSETTINGS_SCHEMA_DIR', `${controller._extension.path}/schemas`, true);
+            launcher.spawnv(['gsettings', 'set', 'org.gnome.shell.extensions.islet', 'material', 'glass']).wait(null);
+            await waitFor(() => controller.theme.glass, 3000);
+            expect('the setting from another process reaches the island', controller.theme.glass && controller.island._glassOn);
+            note(`running version recorded: ${controller._settings.get_string('running-version')}`);
             await wait(600);
             const island = controller.island;
             expect('Liquid Glass is available', island._glass.available);

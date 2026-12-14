@@ -92,6 +92,23 @@ export default class IsletPreferences extends ExtensionPreferences {
 
         // General.
         const general = new Adw.PreferencesPage({title: _('General'), icon_name: 'preferences-system-symbolic'});
+
+        // After an update, GNOME runs the previous version until the next login:
+        // new settings (Liquid Glass…) would seem to do nothing.
+        const installed = this.metadata['version-name'] ?? '';
+        const running = settings.get_string('running-version');
+        if (running !== installed) {
+            const notice = new Adw.PreferencesGroup();
+            const row = new Adw.ActionRow({
+                title: running ? _('Islet %s is installed, %s is running').replace('%s', installed).replace('%s', running)
+                    : _('Islet %s is installed').replace('%s', installed),
+                subtitle: _('Log out and back in to use it: GNOME keeps the previous version until then.'),
+            });
+            row.add_prefix(new Gtk.Image({icon_name: 'software-update-available-symbolic'}));
+            row.add_css_class('property');
+            notice.add(row);
+            general.add(notice);
+        }
         const behaviour = new Adw.PreferencesGroup({title: _('The Clock'),
             description: _('Islet lives in GNOME’s clock: click it to open the island.')});
         behaviour.add(comboRow(settings, 'clock-click', _('Click on the clock'), _('A right-click always opens the other one'), [
