@@ -22,7 +22,13 @@ export GSETTINGS_BACKEND=keyfile
 export ISLET_SELFTEST="$OUT"
 export ISLET_REPO="$ROOT"
 # The Extensions app's resource holds the base class of extension preferences.
-ISLET_PREFS_RESOURCE="$(grep -lr --include='*.gresource' 'Shell/Extensions/js/extensions/prefs.js' /usr/share /usr/lib* 2>/dev/null | head -1 || true)"
+ISLET_PREFS_RESOURCE=""
+for f in /usr/share/gnome-shell/*.gresource /usr/lib*/gnome-shell/*.gresource; do
+  [ -f "$f" ] || continue
+  if gresource list "$f" 2>/dev/null | grep -q 'Shell/Extensions/js/extensions/prefs.js'; then
+    ISLET_PREFS_RESOURCE="$f"; break
+  fi
+done
 export ISLET_PREFS_RESOURCE
 echo "Extensions app resource: ${ISLET_PREFS_RESOURCE:-none}"
 export LANG="${LANG:-fr_FR.UTF-8}"
