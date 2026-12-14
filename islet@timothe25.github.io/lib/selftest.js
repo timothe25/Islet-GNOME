@@ -348,6 +348,8 @@ export async function run(controller, dir) {
             controller.open('timer');
             await wait(900);
             GLib.source_remove(sampler);
+            const rounded = centres.map(c => Math.round(c));
+            note(`open centres: ${rounded.filter((c, i) => i === 0 || c !== rounded[i - 1]).join(' → ')} (island ${island.state}, width ${island._openLayer.width})`);
             const spread = centres.length ? Math.max(...centres) - Math.min(...centres) : 0;
             expect(`the open content stays put while the island opens (${centres.length} samples, drift ${spread.toFixed(2)} px)`,
                 centres.length > 5 && spread <= 1);
@@ -389,6 +391,8 @@ export async function run(controller, dir) {
             await waitFor(() => !['checking', 'signing-in'].includes(claudeTab._claude.account), 5000);
             claudeTab._claude.account = 'ready';
             claudeTab._claude.emit('account');
+            note(`claude: account ${claudeTab._claude.account}, input ${claudeTab._input.visible}, ` +
+                `button mapped ${claudeTab._optionsButton.mapped} at ${claudeTab._optionsButton.get_transformed_position()}`);
             await clickActor(claudeTab._optionsButton);
             await wait(400);
             expect('the Claude menu opens', claudeTab._options.visible);
