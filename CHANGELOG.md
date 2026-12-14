@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 – 2026-12-14
+
+- **Eyedropper no longer freezes the desktop** (GNOME 50+): it now uses GNOME's own colour picker, with its magnifier.
+- **Player controls work**: a page left over from the previous tab stayed on top of the new one when the island opened, and caught the clicks (play, next, timer…).
+- **Song position** no longer shows random values before the player first answers.
+- **Sketches**: the brush no longer fills the page, and its three sizes work.
+- **Hover**: smooth swell with a little bounce, the idle island shows itself as a black pill around the clock, and the pointer becomes a hand. The island's shape is drawn by its own layer, so animations no longer restyle the whole content on every frame.
+- **Calendar**: today's circle is round and centred.
+- GNOME 46–49: the pointer cursor uses the name each version knows (an unknown one makes GNOME Shell abort).
+- Tests: a real MPRIS player in CI, real clicks on play, next, timer presets, brush size, drawing and the eyedropper.
+
 ## 1.0.0 – 2026-12-14
 
 First version of Islet for GNOME, the Linux counterpart of [Islet for Mac](https://github.com/timothe25/Islet).

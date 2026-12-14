@@ -2,9 +2,16 @@
   "uuid": "islet@timothe25.github.io",
   "name": "Islet",
   "description": "A Dynamic Island for GNOME, born from the clock in the top bar.\n\nAround the clock: now playing (every MPRIS player), volume and brightness, charging, Bluetooth devices, timer, Claude at work. Banners for notifications, new songs, screenshots and finished timers. Click the clock to open the island: player and week calendar, notifications, quick notes and sketches (Ctrl+Alt+N), sound and brightness controls with an eyedropper (Ctrl+Alt+C), Claude (through Claude Code and your Claude account), timer and screen capture. Right-click the clock for GNOME's calendar.",
-  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
   "url": "https://github.com/timothe25/Islet-GNOME",
   "settings-schema": "org.gnome.shell.extensions.islet",
   "gettext-domain": "islet",
-  "version-name": "1.0.0"
+  "version-name": "1.0.1"
 }
