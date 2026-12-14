@@ -7,7 +7,7 @@ export default [
             sourceType: 'module',
             globals: {
                 global: 'readonly', console: 'readonly', TextDecoder: 'readonly', TextEncoder: 'readonly',
-                log: 'readonly', logError: 'readonly', print: 'readonly',
+                log: 'readonly', logError: 'readonly', print: 'readonly', printerr: 'readonly',
             },
         },
         rules: {

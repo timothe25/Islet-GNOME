@@ -365,6 +365,25 @@ export async function run(controller, dir) {
         }
         controller._settings.reset('island-size');
 
+        // The preferences window (GTK, libadwaita), in this session.
+        await step('prefs', async () => {
+            const repo = GLib.getenv('ISLET_REPO');
+            const resource = GLib.getenv('ISLET_PREFS_RESOURCE');
+            if (!repo || !resource) {
+                note('prefs: skipped (no extensions app resource)');
+                return;
+            }
+            const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE});
+            launcher.setenv('WAYLAND_DISPLAY', global.context?.get_wayland_compositor?.()?.get_display_name?.() ?? 'wayland-0', true);
+            launcher.setenv('GDK_BACKEND', 'wayland', true);
+            const proc = launcher.spawnv(['gjs', '-m', `${repo}/tests/prefs-run.js`, controller._extension.path, dir, resource]);
+            const [, output] = await new Promise(resolve => proc.communicate_utf8_async(null, null, (p, res) => resolve(p.communicate_utf8_finish(res))));
+            for (const line of (output ?? '').trim().split('\n'))
+                note(`prefs: ${line}`);
+            if (proc.get_exit_status() !== 0)
+                note(`FAILED prefs: exit ${proc.get_exit_status()}`);
+        });
+
         // Disable and enable again: nothing must leak or break the clock.
         await step('re-enable', async () => {
             const extension = controller._extension;

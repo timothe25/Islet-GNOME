@@ -20,6 +20,11 @@ XDG_RUNTIME_DIR="$(mktemp -d)"
 chmod 700 "$XDG_RUNTIME_DIR"
 export GSETTINGS_BACKEND=keyfile
 export ISLET_SELFTEST="$OUT"
+export ISLET_REPO="$ROOT"
+# The Extensions app's resource holds the base class of extension preferences.
+ISLET_PREFS_RESOURCE="$(grep -lr --include='*.gresource' 'Shell/Extensions/js/extensions/prefs.js' /usr/share /usr/lib* 2>/dev/null | head -1 || true)"
+export ISLET_PREFS_RESOURCE
+echo "Extensions app resource: ${ISLET_PREFS_RESOURCE:-none}"
 export LANG="${LANG:-fr_FR.UTF-8}"
 
 gsettings set org.gnome.shell disable-user-extensions false

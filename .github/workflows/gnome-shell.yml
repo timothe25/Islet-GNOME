@@ -40,13 +40,14 @@ jobs:
         run: |
           if command -v dnf >/dev/null; then
             dnf -y -q install --skip-unavailable gnome-shell mesa-dri-drivers dbus-daemon glib2 gettext procps-ng \
-              python3-dbusmock google-noto-sans-fonts abattis-cantarell-fonts adwaita-sans-fonts glibc-langpack-fr >/dev/null
+              python3-dbusmock gnome-extensions-app gjs google-noto-sans-fonts abattis-cantarell-fonts adwaita-sans-fonts glibc-langpack-fr >/dev/null
           else
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
             apt-get install -y -qq gnome-shell libgl1-mesa-dri dbus dbus-x11 libglib2.0-bin gettext \
-              python3-dbusmock fonts-cantarell locales procps >/dev/null
-            sed -i 's/# fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
+              python3-dbusmock gnome-shell-extension-prefs gjs fonts-cantarell locales procps >/dev/null
+            sed -i 's/# fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen 2>/dev/null || true
+            locale-gen fr_FR.UTF-8 >/dev/null 2>&1 || locale-gen >/dev/null
           fi
           gnome-shell --version
       - uses: actions/checkout@v4
