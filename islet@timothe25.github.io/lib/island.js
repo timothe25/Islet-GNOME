@@ -72,7 +72,7 @@ export const Island = GObject.registerClass({
         this._spring = new Spring(this, {x: 0, y: 0, w: 0, h: 0, r: 0, a: 0, o: 0}, v => this._apply(v));
 
         Main.layoutManager.addTopChrome(this._shadow, {trackFullscreen: true});
-        Main.layoutManager.addTopChrome(this, {affectsInputRegion: true, trackFullscreen: true});
+        Main.layoutManager.addTopChrome(this, {trackFullscreen: true});
 
         if (this._clock) {
             this._clockLabel.text = this._clock.text;

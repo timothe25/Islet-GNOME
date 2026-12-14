@@ -34,7 +34,7 @@ grep -q -- '--no-x11' <<<"$HELP" && ARGS+=(--no-x11)
 gnome-shell --version | tee "$OUT/version.txt"
 
 echo "Running: gnome-shell ${ARGS[*]}"
-timeout 420 gnome-shell "${ARGS[@]}" >"$OUT/shell.log" 2>&1
+timeout 240 gnome-shell "${ARGS[@]}" >"$OUT/shell.log" 2>&1
 STATUS=$?
 echo "gnome-shell exited with $STATUS"
 
