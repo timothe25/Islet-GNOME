@@ -359,7 +359,7 @@ export const Island = GObject.registerClass({
         this._root.opacity = 0;
         try {
             const [, , , full] = stage.get_capture_final_size(rect);
-            const scale = Math.max(0.2, (full || 1) * 0.4);
+            const scale = Math.max(0.06, (full || 1) * 0.125);
             try {
                 content = stage.paint_to_content(rect, scale, null, Clutter.PaintFlag.NO_CURSORS);
             } catch {

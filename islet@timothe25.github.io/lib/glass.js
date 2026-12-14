@@ -53,17 +53,18 @@ vec2 n = vec2(
 n = n / max(length(n), 0.0001);
 
 // Lens band: strongest at the rim, nothing in the middle.
-float band = 20.0 * u_scale;
+float band = 26.0 * u_scale;
 float t = clamp(1.0 + d / band, 0.0, 1.0);
 float lens = t * t * (3.0 - 2.0 * t);
 lens = lens * lens;
 
 vec2 texel = 1.0 / size;
-vec2 refracted = uv * size - n * lens * band * 0.85;
-vec2 dispersion = n * lens * 1.8 * u_scale;
+vec2 refracted = uv * size - n * lens * band * 1.15;
+vec2 dispersion = n * lens * 2.6 * u_scale;
 
-// Soft blur: a small Gaussian over the (already downscaled) background.
-float spread = 4.0 * u_scale;
+// Frosted: the background is captured at an eighth of its size (filtering
+// spreads it), and a Gaussian over that softens it into a smooth haze.
+float spread = 9.0 * u_scale;
 vec3 acc = vec3(0.0);
 float total = 0.0;
 for (int i = -1; i <= 1; i++) {
@@ -81,9 +82,11 @@ vec3 col = acc / total;
 
 // Vibrancy, then the glass's own tint (dark or light).
 float luma = dot(col, vec3(0.299, 0.587, 0.114));
-col = mix(vec3(luma), col, 1.3);
-vec3 tint = u_dark > 0.5 ? vec3(0.06, 0.06, 0.075) : vec3(0.975, 0.975, 0.99);
-col = mix(col, tint, u_dark > 0.5 ? 0.55 : 0.58);
+col = mix(vec3(luma), col, u_dark > 0.5 ? 1.35 : 1.15);
+vec3 tint = u_dark > 0.5 ? vec3(0.05, 0.05, 0.065) : vec3(0.985, 0.985, 0.995);
+// Lighter in the lens band: the rim catches more light than the middle.
+float body = u_dark > 0.5 ? 0.6 : 0.68;
+col = mix(col, tint, body - 0.14 * lens);
 
 // Light: specular sweep along the rim facing it, hairline rim, deeper far edge.
 vec2 light = normalize(vec2(u_lx, u_ly));
@@ -91,8 +94,8 @@ float facing = max(dot(n, light), 0.0);
 float away = max(dot(n, -light), 0.0);
 float spec = pow(facing, 2.5) * lens;
 float rim = 1.0 - smoothstep(0.0, 1.8 * u_scale, -d);
-col += vec3(1.0) * (spec * (u_dark > 0.5 ? 0.26 : 0.32) + rim * (0.07 + 0.42 * facing));
-col -= vec3(u_dark > 0.5 ? 0.05 : 0.08) * away * away * lens;
+col += vec3(1.0) * (spec * (u_dark > 0.5 ? 0.42 : 0.38) + rim * (0.09 + 0.5 * facing));
+col -= vec3(u_dark > 0.5 ? 0.06 : 0.09) * away * away * lens;
 // A faint sheen across the top.
 col += vec3(u_dark > 0.5 ? 0.035 : 0.02) * (1.0 - smoothstep(0.0, 0.45, uv.y));
 
