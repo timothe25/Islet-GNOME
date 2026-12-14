@@ -126,7 +126,8 @@ const Canvas = GObject.registerClass({
         this.note = null;
         this.tool = 'pen';
         this.color = COLORS[0];
-        this.width = WIDTHS[1];
+        // Not `width`: that is the actor's own width.
+        this.penWidth = WIDTHS[1];
         this._current = null;
         this._redo = [];
         this._lastTime = 0;
@@ -168,7 +169,7 @@ const Canvas = GObject.registerClass({
             return Clutter.EVENT_STOP;
         }
         // Widths are relative to the canvas width, so a sketch scales with the island.
-        this._current = {tool: this.tool, color: this.color, width: this.width / 400, points: [[...p, 1]]};
+        this._current = {tool: this.tool, color: this.color, width: this.penWidth / 400, points: [[...p, 1]]};
         this.note.strokes.push(this._current);
         this._redo = [];
         this._grab = global.stage.grab(this);
@@ -595,7 +596,7 @@ export class NotesTab {
                     x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
                 const b = new St.Button({style_class: 'islet-tool', child: dot, accessible_name: _('Width')});
                 b.connect('clicked', () => {
-                    this._canvas.width = w;
+                    this._canvas.penWidth = w;
                     this._syncTools();
                 });
                 this._widthButtons.set(w, b);
@@ -638,7 +639,7 @@ export class NotesTab {
                 b.remove_style_pseudo_class('checked');
         }
         for (const [w, b] of this._widthButtons ?? []) {
-            if (w === this._canvas.width)
+            if (w === this._canvas.penWidth)
                 b.add_style_pseudo_class('checked');
             else
                 b.remove_style_pseudo_class('checked');

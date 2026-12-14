@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: MIT
-// Eyedropper: pick any pixel on screen, like GNOME's own colour picker, with a
-// live swatch next to the pointer.
+// Eyedropper: GNOME's own colour picker, and colour formats.
 
-import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
-import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
-import St from 'gi://St';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-
-// GNOME's screenshot module does the same; harmless if already done.
-Gio._promisify(Shell.Screenshot.prototype, 'pick_color');
+import {PickPixel} from 'resource:///org/gnome/shell/ui/screenshot.js';
 
 function channel(color, name) {
     const value = color[name];
@@ -49,74 +41,20 @@ export function hslString([r, g, b]) {
 }
 
 /**
- * Covers the screen, follows the pointer and resolves with [r, g, b] on click,
- * or null on Escape / right click.
+ * GNOME's own colour picker (the one the screenshot portal uses): a magnified
+ * preview follows the pointer, a click picks, Escape cancels. Resolves with
+ * [r, g, b], or null when cancelled.
  */
-export function pickColor() {
-    return new Promise(resolve => {
-        const screenshot = new Shell.Screenshot();
-        const cover = new St.Widget({reactive: true, can_focus: true, x: 0, y: 0,
-            width: global.stage.width, height: global.stage.height, style_class: 'islet-picker-cover'});
-        const swatch = new St.Widget({style_class: 'islet-picker-swatch', visible: false});
-        cover.add_child(swatch);
-        Main.layoutManager.addTopChrome(cover);
-        const grab = Main.pushModal(cover, {actionMode: Shell.ActionMode.POPUP});
-        global.display.set_cursor(Meta.Cursor.CROSSHAIR);
-        let current = null;
-        let busy = false;
-        let done = false;
-
-        const finish = result => {
-            if (done)
-                return;
-            done = true;
-            global.display.set_cursor(Meta.Cursor.DEFAULT);
-            Main.popModal(grab);
-            cover.destroy();
-            resolve(result);
-        };
-
-        const sample = async (x, y) => {
-            if (busy)
-                return;
-            busy = true;
-            try {
-                const [color] = await screenshot.pick_color(x, y);
-                if (!done && color) {
-                    current = ['red', 'green', 'blue'].map(c => channel(color, c));
-                    swatch.set_style(`background-color: ${hex(current)};`);
-                    swatch.set_position(x + 18, y + 18);
-                    swatch.show();
-                }
-            } catch (e) {
-                console.warn(`Islet: pick failed: ${e.message}`);
-            }
-            busy = false;
-        };
-
-        cover.connect('motion-event', (_a, event) => {
-            const [x, y] = event.get_coords();
-            sample(Math.round(x), Math.round(y));
-            return Clutter.EVENT_STOP;
-        });
-        cover.connect('button-release-event', async (_a, event) => {
-            if (event.get_button() !== 1) {
-                finish(null);
-                return Clutter.EVENT_STOP;
-            }
-            const [x, y] = event.get_coords();
-            busy = false;
-            await sample(Math.round(x), Math.round(y));
-            finish(current);
-            return Clutter.EVENT_STOP;
-        });
-        cover.connect('key-press-event', (_a, event) => {
-            if (event.get_key_symbol() === Clutter.KEY_Escape)
-                finish(null);
-            return Clutter.EVENT_STOP;
-        });
-        cover.grab_key_focus();
-        const [px, py] = global.get_pointer();
-        sample(px, py);
-    });
+export async function pickColor() {
+    const picker = new PickPixel(new Shell.Screenshot());
+    let color = null;
+    try {
+        color = await picker.pickAsync();
+    } catch {
+        // Cancelled (Escape, right click).
+        return null;
+    }
+    if (!color)
+        return null;
+    return ['red', 'green', 'blue'].map(c => channel(color, c));
 }

@@ -182,10 +182,20 @@ class Agenda {
             const today = day.get_day_of_year() === now.get_day_of_year() && day.get_year() === now.get_year();
             const cell = new St.BoxLayout({...vertical(), style_class: `islet-day${today ? ' islet-today' : ''}`, x_expand: true});
             cell.add_child(new St.Label({text: day.format('%a').slice(0, 2), style_class: 'islet-day-name', x_align: Clutter.ActorAlign.CENTER}));
-            const number = new St.Label({text: String(day.get_day_of_month()), style_class: 'islet-day-number', x_align: Clutter.ActorAlign.CENTER});
+            // A fixed circle with the number centred in it, for every day: today's is filled.
+            const circle = new St.Bin({
+                style_class: 'islet-day-circle',
+                x_align: Clutter.ActorAlign.CENTER,
+                child: new St.Label({
+                    text: String(day.get_day_of_month()),
+                    style_class: 'islet-day-number',
+                    x_align: Clutter.ActorAlign.CENTER,
+                    y_align: Clutter.ActorAlign.CENTER,
+                }),
+            });
             if (today)
-                number.set_style(`background-color: ${this._theme.accentCss};`);
-            cell.add_child(number);
+                circle.set_style(`background-color: ${this._theme.accentCss};`);
+            cell.add_child(circle);
             const jsDay = new Date(day.get_year(), day.get_month() - 1, day.get_day_of_month());
             const dot = new St.Widget({style_class: 'islet-day-dot', x_align: Clutter.ActorAlign.CENTER});
             dot.opacity = this._source?.hasEvents?.(jsDay) ? 255 : 0;

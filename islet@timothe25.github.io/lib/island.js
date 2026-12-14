@@ -18,6 +18,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Spring, Presets, mixColor, cssColor} from './spring.js';
 import {Palette} from './theme.js';
+import {setPointerCursor} from './widgets.js';
 
 export const State = {IDLE: 'idle', COMPACT: 'compact', BANNER: 'banner', OPEN: 'open'};
 
@@ -49,12 +50,19 @@ export const Island = GObject.registerClass({
         this._bannerSize = [0, 0];
         this._openExtra = 0;
         this._grab = null;
+        this._peek = false;
+        this.pivot_point = new Graphene.Point({x: 0.5, y: 0.5});
 
         this._dateMenu = Main.panel.statusArea.dateMenu;
         this._clock = this._dateMenu?._clockDisplay ?? null;
 
         // Behind the island: a soft shadow under the open panel.
         this._shadow = new St.Widget({style_class: 'islet-shadow', opacity: 0, visible: false});
+
+        // The shape is drawn by its own childless widget: restyling it on every
+        // frame of an animation then costs nothing to the content above.
+        this._bg = new St.Widget({style_class: 'islet-bg'});
+        this.add_child(this._bg);
 
         // Layers, cross-faded between states.
         this._compactLayer = new St.BoxLayout({style_class: 'islet-compact', opacity: 0, visible: false});
@@ -174,10 +182,8 @@ export const Island = GObject.registerClass({
         const clampX = (w) => Math.max(monitor.x + 8 * s, Math.min(cx - w / 2, monitor.x + monitor.width - w - 8 * s));
         switch (state) {
         case State.COMPACT: {
-            const hover = this.hover ? 1 : 0;
-            const w = this._compactWidth(clock) + hover * 6 * s;
-            const h = clock.h + hover * 2 * s;
-            return {x: clampX(w), y: clock.y - hover * s, w, h, r: h / 2, a: 1, o: 0};
+            const w = this._compactWidth(clock);
+            return {x: clampX(w), y: clock.y, w, h: clock.h, r: clock.h / 2, a: 1, o: 0};
         }
         case State.BANNER: {
             const [bw, bh] = this._bannerSize;
@@ -191,8 +197,11 @@ export const Island = GObject.registerClass({
             const h = (oh + this._openExtra) * s;
             return {x: clampX(w), y: clock.y, w, h, r: OPEN_RADIUS * s, a: 1, o: 1};
         }
-        default:
-            return {x: clock.x, y: clock.y, w: clock.w, h: clock.h, r: clock.h / 2, a: 0, o: 0};
+        default: {
+            // Hovered, the idle island shows itself: a black pill around the clock.
+            const w = clock.w + (this._peek ? 16 * s : 0);
+            return {x: clampX(w), y: clock.y, w, h: clock.h, r: clock.h / 2, a: this._peek ? 1 : 0, o: 0};
+        }
         }
     }
 
@@ -239,9 +248,11 @@ export const Island = GObject.registerClass({
         const border = this._theme.dark || o < 0.5
             ? `rgba(255,255,255,${(closedEdge + 0.07 * o).toFixed(3)})`
             : `rgba(0,0,0,${(0.08 * o).toFixed(3)})`;
-        this.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${a > 0.01 ? 1 : 0}px solid ${border};`);
-
         const width = Math.round(w), height = Math.round(h);
+        this._bg.set_position(0, 0);
+        this._bg.set_size(width, height);
+        this._bg.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${a > 0.01 ? 1 : 0}px solid ${border};`);
+
         if (this._compactLayer.visible) {
             this._compactLayer.set_position(0, 0);
             this._compactLayer.set_size(width, height);
@@ -266,8 +277,19 @@ export const Island = GObject.registerClass({
     _syncClock() {
         if (!this._clock)
             return;
-        const hidden = this._state !== State.IDLE;
-        this._clock.opacity = hidden ? 0 : 255;
+        const opacity = this._state !== State.IDLE || this._peek ? 0 : 255;
+        if (this._clock.opacity === opacity)
+            return;
+        this._clock.remove_transition('opacity');
+        if (this._clock.mapped)
+            this._clock.ease({opacity, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        else
+            this._clock.opacity = opacity;
+    }
+
+    /** The layer that shows for a state (the idle island, hovered, shows the compact one). */
+    _layerKey(state) {
+        return state === State.IDLE && this._peek ? State.COMPACT : state;
     }
 
     // MARK: States
@@ -275,6 +297,9 @@ export const Island = GObject.registerClass({
     _go(state) {
         const previous = this._state;
         this._state = state;
+        if (state !== State.IDLE)
+            this._peek = false;
+        const shown = this._layerKey(state);
         const layers = {
             [State.COMPACT]: this._compactLayer,
             [State.BANNER]: this._bannerLayer,
@@ -282,8 +307,8 @@ export const Island = GObject.registerClass({
         };
         // Fade the old content out quickly, the new one in once the shape has moved.
         for (const [key, layer] of Object.entries(layers)) {
-            layer.remove_all_transitions();
-            if (key === state) {
+            layer.remove_transition('opacity');
+            if (key === shown) {
                 if (!layer.visible) {
                     layer.opacity = 0;
                     layer.visible = true;
@@ -297,7 +322,7 @@ export const Island = GObject.registerClass({
             } else if (layer.visible) {
                 layer.ease({opacity: 0, duration: 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                     onStopped: finished => {
-                        if (!finished || this._state === key)
+                        if (!finished || this._layerKey(this._state) === key)
                             return;
                         layer.visible = false;
                         // A banner's content goes once it has faded out.
@@ -314,7 +339,7 @@ export const Island = GObject.registerClass({
             if (this._state !== State.OPEN)
                 this._shadow.visible = false;
         });
-        this._syncDateMenuHover();
+        this._syncHover();
     }
 
     /**
@@ -477,22 +502,55 @@ export const Island = GObject.registerClass({
     // MARK: Input
 
     _onHover() {
-        this._syncDateMenuHover();
-        if (this._state === State.COMPACT)
-            this._spring.animateTo(this._target(State.COMPACT), this._preset());
+        this._syncHover();
     }
 
-    /** While invisible over GNOME's clock, hovering lights GNOME's own pill. */
-    _syncDateMenuHover() {
-        if (!this._dateMenu)
+    /**
+     * Hovering invites a click: the island swells with a little bounce (a GPU
+     * transform, no relayout), the pointer becomes a hand, and the idle island
+     * shows itself as a black pill around the clock.
+     */
+    _syncHover() {
+        const hover = this.hover && this._state !== State.OPEN;
+        setPointerCursor(this, hover);
+
+        const peek = hover && this._state === State.IDLE;
+        if (peek !== this._peek) {
+            this._peek = peek;
+            const layer = this._compactLayer;
+            layer.remove_transition('opacity');
+            if (peek) {
+                layer.visible = true;
+                layer.ease({opacity: 255, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            } else if (this._state === State.IDLE) {
+                layer.ease({opacity: 0, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    onStopped: finished => {
+                        if (finished && !this._peek && this._state === State.IDLE)
+                            layer.visible = false;
+                    }});
+            }
+            this._syncClock();
+            this._spring.animateTo(this._target(this._state), this._preset());
+        }
+
+        const animate = St.Settings.get().enable_animations;
+        let scale = 1;
+        if (hover && animate)
+            scale = this._state === State.BANNER ? 1.025 : 1.08;
+        if (this.scale_x === scale && !this.get_transition('scale-x'))
             return;
-        const hover = this._state === State.IDLE && this.hover;
-        // GNOME draws the clock's highlight from its button's hover state.
-        if (hover)
-            this._dateMenu.add_style_pseudo_class('hover');
-        else
-            this._dateMenu.remove_style_pseudo_class('hover');
-        this._dateMenu._clockDisplay?.[hover ? 'add_style_pseudo_class' : 'remove_style_pseudo_class']('hover');
+        this.remove_transition('scale-x');
+        this.remove_transition('scale-y');
+        if (!animate) {
+            this.set_scale(scale, scale);
+            return;
+        }
+        this.ease({
+            scale_x: scale,
+            scale_y: scale,
+            duration: hover ? 320 : 220,
+            mode: hover ? Clutter.AnimationMode.EASE_OUT_BACK : Clutter.AnimationMode.EASE_OUT_CUBIC,
+        });
     }
 
     vfunc_button_release_event(event) {
@@ -535,8 +593,6 @@ export const Island = GObject.registerClass({
         try {
             this._clock.opacity = 255;
             this._clock.disconnectObject(this);
-            this._dateMenu.remove_style_pseudo_class('hover');
-            this._dateMenu._clockDisplay?.remove_style_pseudo_class('hover');
         } catch {
             // Nothing left to restore.
         }

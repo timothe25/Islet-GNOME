@@ -81,7 +81,8 @@ class Player extends EventEmitter {
         this.length = 0;
         this.status = 'Stopped';
         this._position = 0;
-        this._positionAt = 0;
+        // Never 0: the extrapolated position would count from the boot.
+        this._positionAt = GLib.get_monotonic_time();
     }
 
     get identity() {
@@ -123,6 +124,9 @@ class Player extends EventEmitter {
         this.length = Number(get('mpris:length') ?? 0);
         const status = this._player.PlaybackStatus ?? 'Stopped';
         if (status !== this.status) {
+            // Freeze the position where it is before the state changes.
+            this._position = this.position;
+            this._positionAt = GLib.get_monotonic_time();
             this.status = status;
             if (status === 'Playing')
                 this.lastActive = GLib.get_monotonic_time();
@@ -139,10 +143,11 @@ class Player extends EventEmitter {
 
     /** Position in microseconds, extrapolated while playing. */
     get position() {
+        const base = Math.max(0, Number(this._position) || 0);
         if (!this.playing)
-            return this._position;
-        const elapsed = GLib.get_monotonic_time() - this._positionAt;
-        return Math.min(this._position + elapsed, this.length || Infinity);
+            return Math.min(base, this.length || Infinity);
+        const elapsed = Math.max(0, GLib.get_monotonic_time() - this._positionAt);
+        return Math.min(base + elapsed, this.length || Infinity);
     }
 
     /** Players don't signal position changes: ask (only while the island is open). */

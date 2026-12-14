@@ -42,9 +42,14 @@ grep -q -- '--wayland' <<<"$HELP" && ARGS+=(--wayland)
 grep -q -- '--no-x11' <<<"$HELP" && ARGS+=(--no-x11)
 gnome-shell --version | tee "$OUT/version.txt"
 
+# A real MPRIS player on the session bus, for the player controls.
+python3 "$ROOT/tests/fake-mpris.py" "$OUT/mpris.log" >"$OUT/mpris-stderr.log" 2>&1 &
+MPRIS_PID=$!
+
 echo "Running: gnome-shell ${ARGS[*]}"
 timeout 240 gnome-shell "${ARGS[@]}" >"$OUT/shell.log" 2>&1
 STATUS=$?
+kill "$MPRIS_PID" 2>/dev/null || true
 echo "gnome-shell exited with $STATUS"
 
 grep -E "Islet|islet|JS ERROR|JS WARNING|Extension .* had error|TypeError|ReferenceError|SyntaxError" "$OUT/shell.log" | grep -v "selftest: shot" | head -200 > "$OUT/errors.txt" || true

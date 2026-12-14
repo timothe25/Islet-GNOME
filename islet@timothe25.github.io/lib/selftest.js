@@ -129,29 +129,40 @@ export async function run(controller, dir) {
         await shot('01-idle', 60);
 
         controller.island.debug = true;
+        const backend = global.stage.context?.get_backend?.() ?? Clutter.get_default_backend();
+        const seat = backend.get_default_seat();
+        const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+        const t = () => GLib.get_monotonic_time();
+        const click = async (x, y, button = Clutter.BUTTON_PRIMARY) => {
+            pointer.notify_absolute_motion(t(), x, y);
+            await wait(120);
+            pointer.notify_button(t(), button, Clutter.ButtonState.PRESSED);
+            await wait(60);
+            pointer.notify_button(t(), button, Clutter.ButtonState.RELEASED);
+            await wait(700);
+        };
+        const clickActor = async actor => {
+            const [x, y] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            await click(x + w / 2, y + h / 2);
+        };
+        const key = async (...keyvals) => {
+            for (const k of keyvals)
+                keyboard.notify_keyval(t(), k, Clutter.KeyState.PRESSED);
+            for (const k of [...keyvals].reverse())
+                keyboard.notify_keyval(t(), k, Clutter.KeyState.RELEASED);
+            await wait(500);
+        };
+        const expect = (what, ok) => note(`${ok ? 'ok' : 'FAILED'}: ${what}`);
+        const waitFor = async (check, ms = 5000) => {
+            for (let elapsed = 0; elapsed < ms && !check(); elapsed += 100)
+                await wait(100);
+            return check();
+        };
+
         // Real input: hover, click to open, click outside to close, right click.
         await step('input', async () => {
-            const backend = global.stage.context?.get_backend?.() ?? Clutter.get_default_backend();
-            const seat = backend.get_default_seat();
-            const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-            const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
-            const t = () => GLib.get_monotonic_time();
-            const click = async (x, y, button = Clutter.BUTTON_PRIMARY) => {
-                pointer.notify_absolute_motion(t(), x, y);
-                await wait(120);
-                pointer.notify_button(t(), button, Clutter.ButtonState.PRESSED);
-                await wait(60);
-                pointer.notify_button(t(), button, Clutter.ButtonState.RELEASED);
-                await wait(700);
-            };
-            const key = async (...keyvals) => {
-                for (const k of keyvals)
-                    keyboard.notify_keyval(t(), k, Clutter.KeyState.PRESSED);
-                for (const k of [...keyvals].reverse())
-                    keyboard.notify_keyval(t(), k, Clutter.KeyState.RELEASED);
-                await wait(500);
-            };
-            const expect = (what, ok) => note(`${ok ? 'ok' : 'FAILED'}: ${what}`);
             const clock = Main.panel.statusArea.dateMenu._clockDisplay;
             const [cx, cy] = clock.get_transformed_position();
             const [cw, ch] = clock.get_transformed_size();
@@ -166,8 +177,8 @@ export async function run(controller, dir) {
             await wait(400);
             note(`hover: island ${controller.island.hover}, island at ${controller.island.get_transformed_position()} ` +
                 `${controller.island.get_transformed_size()}, clock at ${[cx, cy, cw, ch]}`);
-            expect('hovering the clock lights GNOME’s pill',
-                Main.panel.statusArea.dateMenu.has_style_pseudo_class('hover'));
+            expect('hovering shows the island around the clock', controller.island._peek && controller.island._compactLayer.visible);
+            expect(`hovering swells the island (scale ${controller.island.scale_x.toFixed(3)})`, controller.island.scale_x > 1.03);
             await shot('01b-idle-hover', 60);
 
             await click(...center);
@@ -202,18 +213,98 @@ export async function run(controller, dir) {
             await wait(300);
         });
 
-        // Now playing.
-        const player = new FakePlayer();
+        // Now playing: the fake MPRIS player started by the CI, or an injected one.
         const cover = makeCover(dir);
         await step('media', async () => {
             const media = controller.media;
-            media.current = player;
-            media._setArtwork(cover);
+            const real = await waitFor(() => media.current?.busName?.endsWith('isletTest'), 6000);
+            expect('the MPRIS player is found on the bus', real);
+            if (!real) {
+                media.current = new FakePlayer();
+                media._setArtwork(cover);
+            }
+            await waitFor(() => media.artwork, 3000);
             media.emit('changed');
+            note(`player: “${media.current.title}” by ${media.current.artist}, ${media.current.status}, ` +
+                `position ${Math.round(media.current.position / 1e6)} s of ${Math.round(media.current.length / 1e6)} s`);
+            expect('the position is sensible', media.current.position >= 0 && media.current.position <= media.current.length);
             await shot('02-compact-media', 60);
             media.emit('track-changed');
             await shot('03-banner-track', 110);
             controller._dismissBanner();
+        });
+
+        // Clicks inside the open island.
+        await step('clicks', async () => {
+            const media = controller.media;
+            controller.open('home');
+            await wait(800);
+            const home = controller.panel.tab('home')._player;
+            const before = media.current.status;
+            await clickActor(home._play);
+            await waitFor(() => media.current.status !== before, 3000);
+            expect(`play/pause works (${before} → ${media.current.status})`, media.current.status !== before);
+            const title = media.current.title;
+            await clickActor(home._next);
+            await waitFor(() => media.current.title !== title, 3000);
+            expect(`next works (“${title}” → “${media.current.title}”)`, media.current.title !== title);
+            expect(`elapsed time reads ${home._elapsed.text} / ${home._duration.text}`,
+                /^\d+:\d\d$/.test(home._elapsed.text) && /^\d+:\d\d$/.test(home._duration.text));
+            if (media.current.status !== 'Playing')
+                await clickActor(home._play);
+
+            controller.open('timer');
+            await wait(700);
+            const timerTab = controller.panel.tab('timer');
+            await clickActor(timerTab.presets[2]); // 5 min
+            const remaining = controller.timer.remaining;
+            expect(`a preset starts the timer (${remaining} s, shows ${timerTab._time.text})`,
+                remaining > 290 && remaining <= 300 && /^[45]:\d\d$/.test(timerTab._time.text));
+            controller.timer.cancel();
+
+            controller.open('notes');
+            await wait(700);
+            const notes = controller.panel.tab('notes');
+            const sketch = controller.notes.create('sketch');
+            notes._select(sketch);
+            await wait(500);
+            await clickActor(notes._widthButtons.get(8));
+            const canvas = notes._canvas;
+            expect(`the thick brush is chosen (pen ${canvas.penWidth}, canvas ${Math.round(canvas.allocation.get_width())} px wide)`,
+                canvas.penWidth === 8 && canvas.allocation.get_width() > 150);
+            const [x0, y0] = canvas.get_transformed_position();
+            pointer.notify_absolute_motion(t(), x0 + 40, y0 + 40);
+            await wait(100);
+            pointer.notify_button(t(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+            for (let i = 1; i <= 12; i++) {
+                pointer.notify_absolute_motion(t(), x0 + 40 + i * 12, y0 + 40 + i * 4);
+                await wait(16);
+            }
+            pointer.notify_button(t(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+            await wait(400);
+            const stroke = sketch.strokes.at(-1);
+            expect(`dragging draws one stroke (${sketch.strokes.length}, width ${stroke?.width})`,
+                sketch.strokes.length === 1 && Math.abs(stroke.width - 8 / 400) < 1e-6 && stroke.points.length > 4);
+            await shot('11-drawn', 430);
+            controller.notes.remove(sketch);
+            controller.island.close();
+            await wait(500);
+
+            // Eyedropper: GNOME's picker, then the desktop must still respond.
+            const picking = controller.pickColor();
+            await wait(800);
+            await click(monitor.x + 300, monitor.y + 600);
+            await picking;
+            const history = controller._settings.get_strv('color-history');
+            expect(`the eyedropper picks a colour (${history[0]})`, /^#[0-9A-F]{6}$/.test(history[0] ?? ''));
+            await wait(800);
+            controller._dismissBanner();
+            await wait(500);
+            const clock = Main.panel.statusArea.dateMenu._clockDisplay;
+            await clickActor(clock);
+            expect('the desktop still answers after the eyedropper', controller.island.state === 'open');
+            controller.island.close();
+            await wait(400);
         });
 
         // Volume OSD (routed to the island).

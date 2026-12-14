@@ -32,9 +32,11 @@ export class TimerTab {
         const grid = new St.Widget({layout_manager: new Clutter.GridLayout({column_homogeneous: true, row_homogeneous: true, column_spacing: 8, row_spacing: 8}),
             style_class: 'islet-presets', x_expand: true});
         const layout = grid.layout_manager;
+        this.presets = [];
         PRESETS.forEach((minutes, i) => {
             const button = textButton(ngettext('%d min', '%d min', minutes).format(minutes), () => timer.start(minutes * 60), 'islet-preset');
             button.x_expand = true;
+            this.presets.push(button);
             layout.attach(button, i % 3, Math.floor(i / 3), 1, 1);
         });
         side.add_child(grid);

@@ -6,6 +6,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 let iconsDir = null;
@@ -26,6 +27,22 @@ export function vertical() {
 
 export function setIconsDir(path) {
     iconsDir = path;
+}
+
+/**
+ * A hand pointer over something clickable. GNOME 50 moved cursors from the
+ * display to each actor.
+ */
+export function setPointerCursor(actor, on) {
+    if (actor.set_cursor_type) {
+        actor.set_cursor_type(on ? Clutter.CursorType.POINTER : Clutter.CursorType.INHERIT);
+        return;
+    }
+    try {
+        global.display.set_cursor(on ? Meta.Cursor.POINTING_HAND : Meta.Cursor.DEFAULT);
+    } catch {
+        // No cursor API: nothing to do.
+    }
 }
 
 /** One of Islet's own symbolic icons, recoloured like system ones. */
