@@ -9,9 +9,12 @@ import {programArgs, exit} from 'system';
 
 const [extDir, outDir, resource] = programArgs;
 Gio.Resource.load(resource)._register();
+printerr('step: resource registered');
 
 const {ExtensionPreferences} = await import('resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js');
+printerr('step: base class imported');
 const {default: Prefs} = await import(`file://${extDir}/prefs.js`);
+printerr('step: prefs imported');
 
 const [, bytes] = GLib.file_get_contents(`${extDir}/metadata.json`);
 const metadata = JSON.parse(new TextDecoder().decode(bytes));
@@ -36,9 +39,11 @@ function save(widget, path) {
 const app = new Adw.Application({application_id: 'io.github.timothe25.IsletPrefsTest'});
 let status = 0;
 app.connect('activate', async () => {
+    printerr('step: activated');
     try {
         const window = new Adw.PreferencesWindow({application: app});
         await prefs.fillPreferencesWindow(window);
+        printerr('step: window filled');
         window.present();
         await wait(1500);
         const page = window.visible_page;
@@ -53,7 +58,7 @@ app.connect('activate', async () => {
             window.visible_page = p;
             await wait(500);
             save(window, `${outDir}/prefs-${i + 1}-${p.name || p.title}.png`.replace(/\s+/g, '_'));
-            print(`prefs page ${i + 1}: ${p.title}`);
+            printerr(`prefs page ${i + 1}: ${p.title}`);
         }
     } catch (e) {
         printerr(`prefs FAILED: ${e.message}\n${e.stack}`);
@@ -61,5 +66,6 @@ app.connect('activate', async () => {
     }
     app.quit();
 });
+printerr('step: running');
 app.run([]);
 exit(status);

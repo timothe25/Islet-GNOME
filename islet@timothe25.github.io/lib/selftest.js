@@ -384,11 +384,18 @@ export async function run(controller, dir) {
                 launcher.setenv('LD_LIBRARY_PATH', `${libdir}:${GLib.path_get_dirname(libdir)}`, true);
             }
             const proc = launcher.spawnv(['gjs', '-m', `${repo}/tests/prefs-run.js`, controller._extension.path, dir, resource]);
+            const kill = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 45, () => {
+                note('prefs: still running after 45 s, stopped');
+                proc.force_exit();
+                return GLib.SOURCE_REMOVE;
+            });
             const [, output] = await new Promise(resolve => proc.communicate_utf8_async(null, null, (p, res) => resolve(p.communicate_utf8_finish(res))));
+            GLib.source_remove(kill);
             for (const line of (output ?? '').trim().split('\n'))
                 note(`prefs: ${line}`);
-            if (proc.get_exit_status() !== 0)
-                note(`FAILED prefs: exit ${proc.get_exit_status()}`);
+            const ok = proc.get_if_exited() && proc.get_exit_status() === 0;
+            if (!ok)
+                note('FAILED prefs');
         });
 
         // Disable and enable again: nothing must leak or break the clock.
