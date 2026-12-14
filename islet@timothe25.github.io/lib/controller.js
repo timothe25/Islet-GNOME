@@ -319,7 +319,10 @@ export class Controller {
         this._transient.bar = bar;
         this._transient.image = image;
         // Animate from empty on first show.
-        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+        if (this._osdIdle)
+            GLib.source_remove(this._osdIdle);
+        this._osdIdle = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._osdIdle = 0;
             if (bar.get_stage())
                 bar.value = Math.min(1, value);
             return GLib.SOURCE_REMOVE;
@@ -647,6 +650,8 @@ export class Controller {
             GLib.source_remove(this._bannerTimeout);
         if (this._transientTimeout)
             GLib.source_remove(this._transientTimeout);
+        if (this._osdIdle)
+            GLib.source_remove(this._osdIdle);
         this._injections.clear();
         this._banner.destroy();
         this.island.close();

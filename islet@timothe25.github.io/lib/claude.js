@@ -630,7 +630,8 @@ class AgentSession {
         });
         this._proc.wait_async(null, () => {
             // After the last output lines.
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+            this._exitId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+                this._exitId = 0;
                 if (!this._terminated)
                     onExit(this, this._proc.get_if_exited() ? this._proc.get_exit_status() : -1, this._errorText);
                 return GLib.SOURCE_REMOVE;
@@ -673,6 +674,10 @@ class AgentSession {
 
     terminate() {
         this._terminated = true;
+        if (this._exitId) {
+            GLib.source_remove(this._exitId);
+            this._exitId = 0;
+        }
         this._cancellable.cancel();
         try {
             this._stdin.close(null);

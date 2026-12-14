@@ -373,8 +373,11 @@ export const Island = GObject.registerClass({
         const old = this._bannerLayer.get_child();
         if (old) {
             // Destroyed once faded out.
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
-                if (this._bannerLayer?.get_child() === old && this._state !== State.BANNER)
+            if (this._hideBannerId)
+                GLib.source_remove(this._hideBannerId);
+            this._hideBannerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                this._hideBannerId = 0;
+                if (this._bannerLayer.get_child() === old && this._state !== State.BANNER)
                     this._bannerLayer.set_child(null);
                 if (!old.get_parent())
                     old.destroy();
@@ -511,6 +514,8 @@ export const Island = GObject.registerClass({
     _onDestroy() {
         if (this._retargetId)
             GLib.source_remove(this._retargetId);
+        if (this._hideBannerId)
+            GLib.source_remove(this._hideBannerId);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
@@ -527,12 +532,10 @@ export const Island = GObject.registerClass({
         this._theme.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.display.disconnectObject(this);
-        // The root (with the shadow and catcher) goes once the island has left it.
+        // Leave the root first, then take it down with the shadow and catcher.
         const root = this._root;
         this._root = null;
-        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            root.destroy();
-            return GLib.SOURCE_REMOVE;
-        });
+        root.remove_child(this);
+        root.destroy();
     }
 });

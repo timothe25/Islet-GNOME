@@ -20,7 +20,8 @@ export class TimerService extends EventEmitter {
             if (this.remaining <= 0) {
                 // It ended while the screen was locked.
                 this._clear();
-                GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                this._finishedIdle = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                    this._finishedIdle = 0;
                     this.emit('finished');
                     return GLib.SOURCE_REMOVE;
                 });
@@ -133,6 +134,8 @@ export class TimerService extends EventEmitter {
 
     destroy() {
         this._stopTicking();
+        if (this._finishedIdle)
+            GLib.source_remove(this._finishedIdle);
     }
 }
 

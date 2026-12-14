@@ -148,7 +148,8 @@ export class BatteryService extends EventEmitter {
 export class BluetoothService extends EventEmitter {
     constructor() {
         super();
-        this._devices = new Map(); // path -> {alias, icon, connected}
+        this._devices = new Map(); // path -> {connected}
+        this._timeouts = new Set();
         this._ready = false;
         this._manager = null;
         Gio.DBusObjectManagerClient.new_for_bus(Gio.BusType.SYSTEM, Gio.DBusObjectManagerClientFlags.DO_NOT_AUTO_START,
@@ -204,7 +205,8 @@ export class BluetoothService extends EventEmitter {
             return;
         const path = device.get_object_path();
         // The battery arrives a moment after the connection.
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1200, () => {
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1200, () => {
+            this._timeouts.delete(id);
             const battery = this._manager?.get_interface(path, 'org.bluez.Battery1');
             const percentage = battery?.get_cached_property('Percentage')?.unpack();
             this.emit('connected', {
@@ -214,9 +216,12 @@ export class BluetoothService extends EventEmitter {
             });
             return GLib.SOURCE_REMOVE;
         });
+        this._timeouts.add(id);
     }
 
     destroy() {
+        this._timeouts.forEach(id => GLib.source_remove(id));
+        this._timeouts.clear();
         this._manager?.disconnectObject(this);
         this._manager = null;
         this._devices.clear();

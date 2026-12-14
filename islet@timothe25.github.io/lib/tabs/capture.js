@@ -75,13 +75,18 @@ export class CaptureTab {
     _open(mode) {
         this._close();
         // Once the island's grab is gone.
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 180, () => {
+        if (this._openId)
+            GLib.source_remove(this._openId);
+        this._openId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 180, () => {
+            this._openId = 0;
             Main.screenshotUI?.open(mode).catch?.(e => console.warn(`Islet: ${e.message}`));
             return GLib.SOURCE_REMOVE;
         });
     }
 
     destroy() {
+        if (this._openId)
+            GLib.source_remove(this._openId);
         this._screenshots.disconnectObject(this);
     }
 }

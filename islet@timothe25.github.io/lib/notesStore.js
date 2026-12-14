@@ -101,18 +101,33 @@ export class NotesStore extends EventEmitter {
             GLib.source_remove(this._saveId);
         this._saveId = GLib.timeout_add(GLib.PRIORITY_LOW, SAVE_DELAY_MS, () => {
             this._saveId = 0;
-            this.save();
+            this.save(true);
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    save() {
+    /**
+     * Writes the notes to a temporary file, then renames it: a crash never
+     * leaves half a file.
+     *
+     * @param {boolean} async - off the main loop (false only when the extension stops)
+     */
+    save(async = false) {
         try {
             GLib.mkdir_with_parents(this._dir, 0o700);
             const bytes = new TextEncoder().encode(JSON.stringify({version: 1, notes: this.notes}));
-            // Written to a temporary file then renamed: a crash never leaves half a file.
-            this._file.replace_contents(bytes, null, false,
-                Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+            const flags = Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION;
+            if (!async) {
+                this._file.replace_contents(bytes, null, false, flags, null);
+                return;
+            }
+            this._file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false, flags, null, (file, res) => {
+                try {
+                    file.replace_contents_finish(res);
+                } catch (e) {
+                    console.warn(`Islet: notes could not be saved: ${e.message}`);
+                }
+            });
         } catch (e) {
             console.warn(`Islet: notes could not be saved: ${e.message}`);
         }

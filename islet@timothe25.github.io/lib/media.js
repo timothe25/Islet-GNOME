@@ -348,10 +348,16 @@ export class MediaService extends EventEmitter {
                 const bytes = session.send_and_read_finish(res);
                 if (message.get_status() !== Soup.Status.OK || bytes.get_size() > 8 * 1024 * 1024)
                     throw new Error(`HTTP ${message.get_status()}`);
-                file.replace_contents(bytes.toArray(), null, false, Gio.FileCreateFlags.PRIVATE, null);
-                MediaService._pruneCache();
-                if (url === this._artKey)
-                    this._setArtwork(file);
+                file.replace_contents_bytes_async(bytes, null, false, Gio.FileCreateFlags.PRIVATE, this._cancellable, (f, r) => {
+                    try {
+                        f.replace_contents_finish(r);
+                    } catch {
+                        return;
+                    }
+                    MediaService._pruneCache();
+                    if (url === this._artKey)
+                        this._setArtwork(file);
+                });
             } catch (e) {
                 if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                     return;
