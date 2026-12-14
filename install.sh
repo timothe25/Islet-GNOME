@@ -32,7 +32,11 @@ curl -fsSL -o "$TMP/$UUID.zip.sha256" "$BASE/$UUID.zip.sha256"
 (cd "$TMP" && sha256sum -c "$UUID.zip.sha256" >/dev/null) || fail "Empreinte incorrecte : téléchargement annulé."
 
 DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
-version_of() { grep -o '"version-name": *"[^"]*"' "$1/metadata.json" 2>/dev/null | sed 's/.*"\([^"]*\)"$/\1/'; }
+# Version installée (vide s'il n'y en a pas : première installation).
+version_of() {
+  [ -f "$1/metadata.json" ] || return 0
+  grep -o '"version-name": *"[^"]*"' "$1/metadata.json" | sed 's/.*"\([^"]*\)"$/\1/' || true
+}
 BEFORE="$(version_of "$DEST")"
 
 say "Installation…"
