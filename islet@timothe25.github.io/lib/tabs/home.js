@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {Artwork, Equalizer, icon, iconButton, label} from '../widgets.js';
+import {Artwork, Equalizer, icon, iconButton, label, vertical} from '../widgets.js';
 
 function formatTime(us) {
     const total = Math.max(0, Math.floor(us / 1e6));
@@ -24,7 +24,7 @@ class Player {
         this._tick = 0;
         this._dragging = false;
 
-        this.actor = new St.BoxLayout({style_class: 'islet-player', vertical: true, x_expand: true, y_expand: true});
+        this.actor = new St.BoxLayout({style_class: 'islet-player', ...vertical(), x_expand: true, y_expand: true});
 
         const top = new St.BoxLayout({style_class: 'islet-player-top', x_expand: true});
         this._art = new Artwork(84, 14);
@@ -32,7 +32,7 @@ class Player {
         artButton.connect('clicked', () => this._media.current?.raise());
         top.add_child(artButton);
 
-        const info = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-player-info'});
+        const info = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-player-info'});
         this._app = label('', 'islet-caption');
         this._title = label('', 'islet-player-title');
         this._artist = label('', 'islet-secondary');
@@ -72,7 +72,7 @@ class Player {
         controls.add_child(this._next);
         this.actor.add_child(controls);
 
-        this._empty = new St.BoxLayout({vertical: true, style_class: 'islet-empty', x_expand: true, y_expand: true,
+        this._empty = new St.BoxLayout({...vertical(), style_class: 'islet-empty', x_expand: true, y_expand: true,
             y_align: Clutter.ActorAlign.CENTER, x_align: Clutter.ActorAlign.CENTER});
         this._empty.add_child(icon('audio-x-generic-symbolic', 32, 'islet-empty-icon'));
         this._empty.add_child(label(_('Nothing playing'), 'islet-empty-title'));
@@ -147,7 +147,7 @@ class Player {
 class Agenda {
     constructor(theme) {
         this._theme = theme;
-        this.actor = new St.BoxLayout({style_class: 'islet-agenda', vertical: true, x_expand: true, y_expand: true});
+        this.actor = new St.BoxLayout({style_class: 'islet-agenda', ...vertical(), x_expand: true, y_expand: true});
         const header = new St.BoxLayout({x_expand: true});
         this._date = label('', 'islet-agenda-date', {x_expand: true});
         header.add_child(this._date);
@@ -155,7 +155,7 @@ class Agenda {
         this.actor.add_child(header);
         this._week = new St.BoxLayout({style_class: 'islet-week', x_expand: true});
         this.actor.add_child(this._week);
-        this._events = new St.BoxLayout({style_class: 'islet-events', vertical: true, x_expand: true, y_expand: true});
+        this._events = new St.BoxLayout({style_class: 'islet-events', ...vertical(), x_expand: true, y_expand: true});
         this.actor.add_child(this._events);
 
         this._source = Main.panel.statusArea.dateMenu?._eventSource ?? null;
@@ -180,7 +180,7 @@ class Agenda {
         for (let i = 0; i < 7; i++) {
             const day = start.add_days(i);
             const today = day.get_day_of_year() === now.get_day_of_year() && day.get_year() === now.get_year();
-            const cell = new St.BoxLayout({vertical: true, style_class: `islet-day${today ? ' islet-today' : ''}`, x_expand: true});
+            const cell = new St.BoxLayout({...vertical(), style_class: `islet-day${today ? ' islet-today' : ''}`, x_expand: true});
             cell.add_child(new St.Label({text: day.format('%a').slice(0, 2), style_class: 'islet-day-name', x_align: Clutter.ActorAlign.CENTER}));
             const number = new St.Label({text: String(day.get_day_of_month()), style_class: 'islet-day-number', x_align: Clutter.ActorAlign.CENTER});
             if (today)
@@ -213,7 +213,7 @@ class Agenda {
             const bar = new St.Widget({style_class: 'islet-event-bar'});
             bar.set_style(`background-color: ${this._theme.accentCss};`);
             row.add_child(bar);
-            const text = new St.BoxLayout({vertical: true, x_expand: true});
+            const text = new St.BoxLayout({...vertical(), x_expand: true});
             text.add_child(label(event.summary || _('Event'), 'islet-event-title'));
             const allDay = event.date <= begin && event.end >= end;
             const time = allDay ? _('All day')

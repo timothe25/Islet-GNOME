@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {icon, iconButton, label, markdownToMarkup, openUri, textButton} from '../widgets.js';
+import {icon, iconButton, label, markdownToMarkup, openUri, textButton, vertical} from '../widgets.js';
 
 const INSTALL_COMMAND = 'curl -fsSL https://claude.ai/install.sh | bash';
 
@@ -58,7 +58,7 @@ export class ClaudeTab {
         this._reopen = reopen;
         this._rows = new Map(); // exchange id -> {box, blocks: Map}
 
-        this.actor = new St.BoxLayout({style_class: 'islet-claude', vertical: true, x_expand: true, y_expand: true});
+        this.actor = new St.BoxLayout({style_class: 'islet-claude', ...vertical(), x_expand: true, y_expand: true});
 
         // Header: working folder, new conversation.
         const header = new St.BoxLayout({style_class: 'islet-toolbar', x_expand: true});
@@ -72,7 +72,7 @@ export class ClaudeTab {
         // Conversation.
         this._scroll = new St.ScrollView({style_class: 'islet-scroll islet-chat-scroll', x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
-        this._chat = new St.BoxLayout({vertical: true, style_class: 'islet-chat', x_expand: true});
+        this._chat = new St.BoxLayout({...vertical(), style_class: 'islet-chat', x_expand: true});
         if (this._scroll.set_child)
             this._scroll.set_child(this._chat);
         else
@@ -80,12 +80,12 @@ export class ClaudeTab {
         this.actor.add_child(this._scroll);
 
         // Welcome / account states.
-        this._welcome = new St.BoxLayout({vertical: true, style_class: 'islet-empty', x_expand: true, y_expand: true,
+        this._welcome = new St.BoxLayout({...vertical(), style_class: 'islet-empty', x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this.actor.add_child(this._welcome);
 
         // Permission card.
-        this._permission = new St.BoxLayout({vertical: true, style_class: 'islet-permission', x_expand: true, visible: false});
+        this._permission = new St.BoxLayout({...vertical(), style_class: 'islet-permission', x_expand: true, visible: false});
         this.actor.add_child(this._permission);
 
         // Input.
@@ -197,13 +197,13 @@ export class ClaudeTab {
     _syncExchange(exchange) {
         let row = this._rows.get(exchange.id);
         if (!row) {
-            const box = new St.BoxLayout({vertical: true, style_class: 'islet-exchange', x_expand: true});
+            const box = new St.BoxLayout({...vertical(), style_class: 'islet-exchange', x_expand: true});
             const question = new St.Label({text: exchange.label ?? exchange.question, style_class: 'islet-question',
                 x_align: Clutter.ActorAlign.END});
             question.clutter_text.line_wrap = true;
             question.set_style(`background-color: ${this._theme.accentCss};`);
             box.add_child(question);
-            const blocks = new St.BoxLayout({vertical: true, style_class: 'islet-answer', x_expand: true});
+            const blocks = new St.BoxLayout({...vertical(), style_class: 'islet-answer', x_expand: true});
             box.add_child(blocks);
             const status = new St.Label({style_class: 'islet-secondary islet-status'});
             box.add_child(status);

@@ -10,7 +10,7 @@ import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {hex, hslString, rgbString} from '../colorPicker.js';
-import {icon, label, textButton} from '../widgets.js';
+import {icon, label, textButton, vertical} from '../widgets.js';
 
 const PowerScreenIface = `<node><interface name="org.gnome.SettingsDaemon.Power.Screen">
 <property name="Brightness" type="i" access="readwrite"/></interface></node>`;
@@ -230,7 +230,7 @@ export class ControlsTab {
 
         this.actor = new St.BoxLayout({style_class: 'islet-controls', x_expand: true, y_expand: true});
 
-        const left = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'islet-controls-left'});
+        const left = new St.BoxLayout({...vertical(), x_expand: true, style_class: 'islet-controls-left'});
         this._volume = new VolumeControl();
         this._brightness = new BrightnessControl();
         this._keyboard = new KeyboardControl();
@@ -249,12 +249,12 @@ export class ControlsTab {
         this.actor.add_child(new St.Widget({style_class: 'islet-separator'}));
 
         // Eyedropper.
-        const right = new St.BoxLayout({vertical: true, style_class: 'islet-eyedropper', y_expand: true});
+        const right = new St.BoxLayout({...vertical(), style_class: 'islet-eyedropper', y_expand: true});
         const pickRow = new St.BoxLayout({x_expand: true});
         this._swatch = new St.Button({style_class: 'islet-swatch-large', accessible_name: _('Copy colour')});
         this._swatch.connect('clicked', () => this._copy(this._colors[0]));
         pickRow.add_child(this._swatch);
-        const pickText = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        const pickText = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this._code = label('', 'islet-color-code');
         pickText.add_child(this._code);
         const formats = new St.BoxLayout({style_class: 'islet-formats'});

@@ -7,7 +7,7 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {listNotifications, NotificationList} from '../system.js';
-import {icon, iconButton, label, relativeTime, textButton} from '../widgets.js';
+import {icon, iconButton, label, relativeTime, textButton, vertical} from '../widgets.js';
 
 export class NotificationsTab {
     constructor() {
@@ -17,7 +17,7 @@ export class NotificationsTab {
         this._list = new NotificationList();
         this._dnd = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
 
-        this.actor = new St.BoxLayout({style_class: 'islet-notifications', vertical: true, x_expand: true, y_expand: true});
+        this.actor = new St.BoxLayout({style_class: 'islet-notifications', ...vertical(), x_expand: true, y_expand: true});
 
         const toolbar = new St.BoxLayout({style_class: 'islet-toolbar', x_expand: true});
         this._dndButton = textButton(_('Do Not Disturb'), () => {
@@ -31,14 +31,14 @@ export class NotificationsTab {
 
         this._scroll = new St.ScrollView({style_class: 'islet-scroll', x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
-        this._box = new St.BoxLayout({vertical: true, style_class: 'islet-cards', x_expand: true});
+        this._box = new St.BoxLayout({...vertical(), style_class: 'islet-cards', x_expand: true});
         if (this._scroll.set_child)
             this._scroll.set_child(this._box);
         else
             this._scroll.add_actor(this._box);
         this.actor.add_child(this._scroll);
 
-        this._empty = new St.BoxLayout({vertical: true, style_class: 'islet-empty', x_expand: true, y_expand: true,
+        this._empty = new St.BoxLayout({...vertical(), style_class: 'islet-empty', x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this._empty.add_child(icon('islet:bell', 32, 'islet-empty-icon'));
         this._empty.add_child(label(_('No notifications'), 'islet-empty-title'));
@@ -87,7 +87,7 @@ export class NotificationsTab {
             image.icon_name = 'dialog-information-symbolic';
         row.add_child(image);
 
-        const text = new St.BoxLayout({vertical: true, x_expand: true});
+        const text = new St.BoxLayout({...vertical(), x_expand: true});
         const header = new St.BoxLayout({x_expand: true});
         header.add_child(label(source?.title ?? '', 'islet-caption', {x_expand: true}));
         header.add_child(label(relativeTime(notification.datetime, _), 'islet-caption'));

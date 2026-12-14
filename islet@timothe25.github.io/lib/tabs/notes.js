@@ -10,7 +10,7 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {noteTitle} from '../notesStore.js';
-import {icon, iconButton, label, relativeTime, textButton} from '../widgets.js';
+import {icon, iconButton, label, relativeTime, textButton, vertical} from '../widgets.js';
 
 const COLORS = [
     [20, 20, 22], [230, 45, 66], [237, 91, 0], [245, 194, 17], [58, 148, 74], [53, 132, 228], [145, 65, 172],
@@ -313,7 +313,7 @@ class TextEditor {
         text.y_align = Clutter.ActorAlign.START;
         this.scroll = new St.ScrollView({style_class: 'islet-scroll islet-note-scroll', x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
-        const box = new St.BoxLayout({vertical: true, x_expand: true});
+        const box = new St.BoxLayout({...vertical(), x_expand: true});
         box.add_child(this.entry);
         if (this.scroll.set_child)
             this.scroll.set_child(box);
@@ -453,7 +453,7 @@ export class NotesTab {
         this.actor = new St.BoxLayout({style_class: 'islet-notes', x_expand: true, y_expand: true});
 
         // Sidebar.
-        const sidebar = new St.BoxLayout({vertical: true, style_class: 'islet-notes-sidebar'});
+        const sidebar = new St.BoxLayout({...vertical(), style_class: 'islet-notes-sidebar'});
         const create = new St.BoxLayout({style_class: 'islet-notes-create'});
         const newNote = textButton(_('Note'), () => this.newNote('text'), 'islet-chip', 'list-add-symbolic');
         const newSketch = textButton(_('Sketch'), () => this.newNote('sketch'), 'islet-chip', 'islet:pen');
@@ -463,7 +463,7 @@ export class NotesTab {
         sidebar.add_child(create);
         this._listScroll = new St.ScrollView({style_class: 'islet-scroll', x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
-        this._list = new St.BoxLayout({vertical: true, style_class: 'islet-notes-list'});
+        this._list = new St.BoxLayout({...vertical(), style_class: 'islet-notes-list'});
         if (this._listScroll.set_child)
             this._listScroll.set_child(this._list);
         else
@@ -472,7 +472,7 @@ export class NotesTab {
         this.actor.add_child(sidebar);
 
         // Editor.
-        this._editorBox = new St.BoxLayout({vertical: true, x_expand: true, y_expand: true, style_class: 'islet-note-editor'});
+        this._editorBox = new St.BoxLayout({...vertical(), x_expand: true, y_expand: true, style_class: 'islet-note-editor'});
         this._toolbar = new St.BoxLayout({style_class: 'islet-note-toolbar', x_expand: true});
         this._editorBox.add_child(this._toolbar);
         this._stack = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true});
@@ -482,7 +482,7 @@ export class NotesTab {
         this._canvas = new Canvas();
         this._canvas.connect('changed', () => this._store.changed(this._note));
         this._canvasFrame.set_child(this._canvas);
-        this._empty = new St.BoxLayout({vertical: true, style_class: 'islet-empty', x_expand: true, y_expand: true,
+        this._empty = new St.BoxLayout({...vertical(), style_class: 'islet-empty', x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this._empty.add_child(icon('islet:note', 32, 'islet-empty-icon'));
         this._empty.add_child(label(_('No notes yet'), 'islet-empty-title'));
@@ -532,7 +532,7 @@ export class NotesTab {
         this._listRows = new Map();
         for (const note of this._store.notes) {
             const button = new St.Button({style_class: 'islet-note-row', x_expand: true, can_focus: true});
-            const box = new St.BoxLayout({vertical: true, x_expand: true});
+            const box = new St.BoxLayout({...vertical(), x_expand: true});
             const title = label(this._rowTitle(note), 'islet-note-row-title');
             box.add_child(title);
             box.add_child(label(relativeTime(GLib.DateTime.new_from_unix_local(Math.floor(note.modified / 1000)), _), 'islet-caption'));

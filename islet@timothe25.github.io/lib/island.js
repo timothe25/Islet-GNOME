@@ -380,7 +380,8 @@ export const Island = GObject.registerClass({
         if (Main.overview.visible)
             Main.overview.hide();
         const grab = Main.pushModal(this, {actionMode: Shell.ActionMode.POPUP});
-        if (grab.get_seat_state() === Clutter.GrabState.NONE) {
+        // GNOME 50 dropped the seat state: the grab then always succeeds.
+        if (grab.get_seat_state && grab.get_seat_state() === Clutter.GrabState.NONE) {
             Main.popModal(grab);
             return false;
         }

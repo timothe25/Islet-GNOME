@@ -6,7 +6,7 @@ import St from 'gi://St';
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {formatDuration} from '../timer.js';
-import {Ring, iconButton, textButton} from '../widgets.js';
+import {iconButton, Ring, textButton, vertical} from '../widgets.js';
 
 const PRESETS = [1, 3, 5, 10, 15, 25];
 
@@ -28,7 +28,7 @@ export class TimerTab {
         dial.add_child(this._time);
         this.actor.add_child(dial);
 
-        const side = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-timer-side'});
+        const side = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-timer-side'});
         const grid = new St.Widget({layout_manager: new Clutter.GridLayout({column_homogeneous: true, row_homogeneous: true}),
             style_class: 'islet-presets', x_expand: true});
         const layout = grid.layout_manager;

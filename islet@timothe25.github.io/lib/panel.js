@@ -6,7 +6,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {icon, iconButton} from './widgets.js';
+import {icon, iconButton, vertical} from './widgets.js';
 
 export const OpenPanel = GObject.registerClass({
     Signals: {
@@ -15,7 +15,7 @@ export const OpenPanel = GObject.registerClass({
     },
 }, class IsletOpenPanel extends St.BoxLayout {
     _init(settings) {
-        super._init({style_class: 'islet-panel', vertical: true, x_expand: true, y_expand: true});
+        super._init({style_class: 'islet-panel', ...vertical(), x_expand: true, y_expand: true});
         this._settings = settings;
         this._tabs = new Map();
         this._current = null;

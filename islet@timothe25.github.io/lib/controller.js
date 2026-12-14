@@ -20,7 +20,7 @@ import {OpenPanel} from './panel.js';
 import {BannerInterceptor, BatteryService, BluetoothService, OsdInterceptor, ScreenshotWatcher} from './system.js';
 import {Theme} from './theme.js';
 import {TimerService, formatDuration} from './timer.js';
-import {Artwork, Equalizer, LevelBar, Ring, icon, label, setIconsDir, textButton} from './widgets.js';
+import {Artwork, Equalizer, icon, label, LevelBar, Ring, setIconsDir, textButton, vertical} from './widgets.js';
 
 import {CaptureTab} from './tabs/capture.js';
 import {ClaudeTab} from './tabs/claude.js';
@@ -40,7 +40,7 @@ function bannerContent(leading, title, subtitle, trailing = null) {
     const box = new St.BoxLayout({style_class: 'islet-banner-box', x_expand: true, y_expand: true});
     if (leading)
         box.add_child(leading);
-    const text = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-banner-text'});
+    const text = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-banner-text'});
     text.add_child(label(title, 'islet-banner-title'));
     if (subtitle)
         text.add_child(label(subtitle, 'islet-banner-subtitle'));

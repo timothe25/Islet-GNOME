@@ -9,6 +9,20 @@ import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 let iconsDir = null;
+let useOrientation = null;
+
+/**
+ * Constructor parameters for a vertical St.BoxLayout: GNOME 48 replaced the
+ * `vertical` property with `orientation`, and GNOME 51 removed `vertical`.
+ */
+export function vertical() {
+    if (useOrientation === null) {
+        const probe = new St.BoxLayout();
+        useOrientation = 'orientation' in probe;
+        probe.destroy();
+    }
+    return useOrientation ? {orientation: Clutter.Orientation.VERTICAL} : {vertical: true};
+}
 
 export function setIconsDir(path) {
     iconsDir = path;

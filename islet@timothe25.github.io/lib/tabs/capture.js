@@ -8,14 +8,14 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {Artwork, icon, label, openUri, textButton} from '../widgets.js';
+import {Artwork, icon, label, openUri, textButton, vertical} from '../widgets.js';
 
 // GNOME's screenshot UI modes.
 const SCREENSHOT = 0;
 const SCREENCAST = 1;
 
 function bigButton(iconName, title, subtitle, onClick) {
-    const box = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'islet-big-button-box'});
+    const box = new St.BoxLayout({...vertical(), x_expand: true, style_class: 'islet-big-button-box'});
     box.add_child(icon(iconName, 24, 'islet-big-button-icon'));
     box.add_child(label(title, 'islet-big-button-title', {x_align: Clutter.ActorAlign.CENTER}));
     box.add_child(label(subtitle, 'islet-caption', {x_align: Clutter.ActorAlign.CENTER}));
@@ -32,7 +32,7 @@ export class CaptureTab {
         this._close = close;
         this._last = null;
 
-        this.actor = new St.BoxLayout({style_class: 'islet-capture', vertical: true, x_expand: true, y_expand: true});
+        this.actor = new St.BoxLayout({style_class: 'islet-capture', ...vertical(), x_expand: true, y_expand: true});
         const row = new St.BoxLayout({style_class: 'islet-big-buttons', x_expand: true});
         row.add_child(bigButton('islet:camera', _('Screenshot'), _('Screen, window or area'), () => this._open(SCREENSHOT)));
         row.add_child(bigButton('islet:record', _('Record Screen'), _('Screen or area'), () => this._open(SCREENCAST)));
@@ -42,7 +42,7 @@ export class CaptureTab {
         this._recent = new St.BoxLayout({style_class: 'islet-recent', x_expand: true, visible: false});
         this._thumb = new Artwork(56, 10, 'image-x-generic-symbolic');
         this._recent.add_child(this._thumb);
-        const text = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        const text = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this._name = label('', 'islet-card-title');
         text.add_child(label(_('Last capture'), 'islet-caption'));
         text.add_child(this._name);
