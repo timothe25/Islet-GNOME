@@ -71,8 +71,24 @@ export const Island = GObject.registerClass({
 
         this._spring = new Spring(this, {x: 0, y: 0, w: 0, h: 0, r: 0, a: 0, o: 0}, v => this._apply(v));
 
-        Main.layoutManager.addTopChrome(this._shadow, {trackFullscreen: true});
-        Main.layoutManager.addTopChrome(this, {trackFullscreen: true});
+        // One chrome actor holds the island, its shadow and, while open, a
+        // transparent catcher under it: a click anywhere else closes the island.
+        this._root = new St.Widget({name: 'isletRoot', layout_manager: new Clutter.FixedLayout()});
+        this._catcher = new St.Widget({reactive: true, visible: false});
+        this._catcher.connect('button-press-event', () => {
+            this.close();
+            return Clutter.EVENT_STOP;
+        });
+        this._catcher.connect('touch-event', (_a, event) => {
+            if (event.type() === Clutter.EventType.TOUCH_BEGIN)
+                this.close();
+            return Clutter.EVENT_STOP;
+        });
+        this._catcher.connect('scroll-event', () => Clutter.EVENT_STOP);
+        this._root.add_child(this._catcher);
+        this._root.add_child(this._shadow);
+        this._root.add_child(this);
+        Main.layoutManager.addTopChrome(this._root, {trackFullscreen: true});
 
         if (this._clock) {
             this._clockLabel.text = this._clock.text;
@@ -383,14 +399,18 @@ export const Island = GObject.registerClass({
             return true;
         if (Main.overview.visible)
             Main.overview.hide();
-        const grab = Main.pushModal(this, {actionMode: Shell.ActionMode.POPUP});
+        this._catcher.set_position(0, 0);
+        this._catcher.set_size(global.stage.width, global.stage.height);
+        this._catcher.show();
+        const grab = Main.pushModal(this._root, {actionMode: Shell.ActionMode.POPUP});
         // GNOME 50 dropped the seat state: the grab then always succeeds.
         if (grab.get_seat_state && grab.get_seat_state() === Clutter.GrabState.NONE) {
             Main.popModal(grab);
+            this._catcher.hide();
             return false;
         }
         this._grab = grab;
-        this._capturedId = this.connect('captured-event', (_a, event) => this._onCaptured(event));
+        this._capturedId = this._root.connect('captured-event', (_a, event) => this._onCaptured(event));
         this._go(State.OPEN);
         this.emit('opened');
         return true;
@@ -400,13 +420,14 @@ export const Island = GObject.registerClass({
         if (this._state !== State.OPEN)
             return;
         if (this._capturedId) {
-            this.disconnect(this._capturedId);
+            this._root.disconnect(this._capturedId);
             this._capturedId = 0;
         }
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
         }
+        this._catcher.hide();
         const banner = this._bannerLayer.get_child();
         this._go(banner ? State.BANNER : this._compact ? State.COMPACT : State.IDLE);
         this.emit('closed');
@@ -420,20 +441,9 @@ export const Island = GObject.registerClass({
     }
 
     _onCaptured(event) {
-        const type = event.type();
-        if (type === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape) {
-            // Let an open popup inside the island (e.g. an entry's menu) take it first.
+        if (event.type() === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape) {
             this.close();
             return Clutter.EVENT_STOP;
-        }
-        if (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN) {
-            const [x, y] = event.get_coords();
-            const [ix, iy] = this.get_transformed_position();
-            const [iw, ih] = this.get_transformed_size();
-            if (x < ix || y < iy || x > ix + iw || y > iy + ih) {
-                this.close();
-                return Clutter.EVENT_STOP;
-            }
         }
         return Clutter.EVENT_PROPAGATE;
     }
@@ -450,10 +460,13 @@ export const Island = GObject.registerClass({
     _syncDateMenuHover() {
         if (!this._dateMenu)
             return;
-        if (this._state === State.IDLE && this.hover)
+        const hover = this._state === State.IDLE && this.hover;
+        // GNOME draws the clock's highlight from its button's hover state.
+        if (hover)
             this._dateMenu.add_style_pseudo_class('hover');
         else
             this._dateMenu.remove_style_pseudo_class('hover');
+        this._dateMenu._clockDisplay?.[hover ? 'add_style_pseudo_class' : 'remove_style_pseudo_class']('hover');
     }
 
     vfunc_button_release_event(event) {
@@ -503,6 +516,12 @@ export const Island = GObject.registerClass({
         this._theme.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.display.disconnectObject(this);
-        this._shadow.destroy();
+        // The root (with the shadow and catcher) goes once the island has left it.
+        const root = this._root;
+        this._root = null;
+        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            root.destroy();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 });

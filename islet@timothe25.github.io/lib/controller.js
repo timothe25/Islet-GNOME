@@ -320,7 +320,8 @@ export class Controller {
         this._transient.image = image;
         // Animate from empty on first show.
         GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            bar.value = Math.min(1, value);
+            if (bar.get_stage())
+                bar.value = Math.min(1, value);
             return GLib.SOURCE_REMOVE;
         });
         return true;

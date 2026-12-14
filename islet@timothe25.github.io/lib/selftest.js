@@ -109,7 +109,9 @@ export async function run(controller, dir) {
         Main.overview.hide();
         await wait(1200);
         note(`GNOME Shell ${Config.PACKAGE_VERSION}, scale ${scale}, monitor ${monitor.width}x${monitor.height}`);
-        note(`language ${GLib.get_language_names().join(',')}: “Home” → “${_('Home')}”`);
+        note(`language ${GLib.get_language_names().join(',')}: “Home” → “${_('Home')}”, ` +
+            `locale dir ${GLib.file_test(`${controller._extension.path}/locale/fr/LC_MESSAGES/islet.mo`, GLib.FileTest.EXISTS)}, ` +
+            `LANGUAGE=${GLib.getenv('LANGUAGE')} LC_ALL=${GLib.getenv('LC_ALL')} LC_MESSAGES=${GLib.getenv('LC_MESSAGES')}`);
         // GNOME's own start-up notifications (privileged user…) would sit in the way.
         controller._banners = [];
         controller._dismissBanner();
@@ -118,7 +120,8 @@ export async function run(controller, dir) {
 
         // Real input: hover, click to open, click outside to close, right click.
         await step('input', async () => {
-            const seat = Clutter.get_default_backend().get_default_seat();
+            const backend = global.stage.context?.get_backend?.() ?? Clutter.get_default_backend();
+            const seat = backend.get_default_seat();
             const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
             const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
             const t = () => GLib.get_monotonic_time();
@@ -145,6 +148,8 @@ export async function run(controller, dir) {
 
             pointer.notify_absolute_motion(t(), ...center);
             await wait(400);
+            note(`hover: island ${controller.island.hover}, island at ${controller.island.get_transformed_position()} ` +
+                `${controller.island.get_transformed_size()}, clock at ${[cx, cy, cw, ch]}`);
             expect('hovering the clock lights GNOME’s pill',
                 Main.panel.statusArea.dateMenu.has_style_pseudo_class('hover'));
             await shot('01b-idle-hover', 60);
