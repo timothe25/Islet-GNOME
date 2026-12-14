@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 11:28+0100\n"
+"POT-Creation-Date: 2026-12-14 13:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -162,12 +162,12 @@ msgid "Claude answered"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/controller.js:594
-#: islet@timothe25.github.io/lib/tabs/claude.js:402
+#: islet@timothe25.github.io/lib/tabs/claude.js:407
 msgid "Deny"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/controller.js:595
-#: islet@timothe25.github.io/lib/tabs/claude.js:404
+#: islet@timothe25.github.io/lib/tabs/claude.js:409
 msgid "Allow"
 msgstr ""
 
@@ -249,140 +249,140 @@ msgid "Ask Claude…"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/tabs/claude.js:105
-#: islet@timothe25.github.io/lib/tabs/claude.js:284
+#: islet@timothe25.github.io/lib/tabs/claude.js:289
 msgid "Send"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:142
+#: islet@timothe25.github.io/lib/tabs/claude.js:144
 #: islet@timothe25.github.io/prefs.js:199
 msgid "Model"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/lib/tabs/claude.js:145
 msgid "Reasoning"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/lib/tabs/claude.js:145
 #: islet@timothe25.github.io/prefs.js:205
 msgid "Quick"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/lib/tabs/claude.js:145
 #: islet@timothe25.github.io/prefs.js:205
 msgid "Balanced"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/lib/tabs/claude.js:145
 #: islet@timothe25.github.io/prefs.js:205
 msgid "Thorough"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:144
+#: islet@timothe25.github.io/lib/tabs/claude.js:146
 #: islet@timothe25.github.io/prefs.js:207
 msgid "Actions"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:144
+#: islet@timothe25.github.io/lib/tabs/claude.js:146
 msgid "Ask first"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:144
+#: islet@timothe25.github.io/lib/tabs/claude.js:146
 msgid "Edit freely"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:196
+#: islet@timothe25.github.io/lib/tabs/claude.js:202
 #, javascript-format
 msgid "Signed in as %s"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:196
+#: islet@timothe25.github.io/lib/tabs/claude.js:202
 msgid "Signed in to Claude"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:197
+#: islet@timothe25.github.io/lib/tabs/claude.js:203
 msgid "Checking…"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:197
-#: islet@timothe25.github.io/lib/tabs/claude.js:237
+#: islet@timothe25.github.io/lib/tabs/claude.js:203
+#: islet@timothe25.github.io/lib/tabs/claude.js:243
 msgid "Claude Code is not installed"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:197
+#: islet@timothe25.github.io/lib/tabs/claude.js:203
 msgid "Not signed in"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:198
+#: islet@timothe25.github.io/lib/tabs/claude.js:204
 msgid "Sign Out"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:198
-#: islet@timothe25.github.io/lib/tabs/claude.js:248
+#: islet@timothe25.github.io/lib/tabs/claude.js:204
+#: islet@timothe25.github.io/lib/tabs/claude.js:254
 msgid "Sign In"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:210
+#: islet@timothe25.github.io/lib/tabs/claude.js:216
 msgid "Claude’s working folder"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:238
+#: islet@timothe25.github.io/lib/tabs/claude.js:244
 msgid "Install it in a terminal, then come back:"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:241
+#: islet@timothe25.github.io/lib/tabs/claude.js:247
 msgid "Check Again"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:246
+#: islet@timothe25.github.io/lib/tabs/claude.js:252
 msgid "Sign in to Claude"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:247
+#: islet@timothe25.github.io/lib/tabs/claude.js:253
 msgid "Use your Claude account; no API key needed."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:252
+#: islet@timothe25.github.io/lib/tabs/claude.js:258
 msgid "Finish signing in in your browser"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:253
+#: islet@timothe25.github.io/lib/tabs/claude.js:259
 #: islet@timothe25.github.io/lib/tabs/timer.js:47
 #: islet@timothe25.github.io/prefs.js:64
 msgid "Cancel"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:257
+#: islet@timothe25.github.io/lib/tabs/claude.js:263
 msgid "Ask, or have it done"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:258
+#: islet@timothe25.github.io/lib/tabs/claude.js:264
 msgid ""
 "Claude reads files, searches the web, and edits or runs\n"
 "only after your approval here."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:284
+#: islet@timothe25.github.io/lib/tabs/claude.js:289
 msgid "Stop"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:354
+#: islet@timothe25.github.io/lib/tabs/claude.js:359
 msgid "Stopped"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:357
+#: islet@timothe25.github.io/lib/tabs/claude.js:362
 msgid "Thinking…"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:375
+#: islet@timothe25.github.io/lib/tabs/claude.js:380
 msgid "Retry"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:379
+#: islet@timothe25.github.io/lib/tabs/claude.js:384
 #: islet@timothe25.github.io/lib/tabs/notes.js:614
 msgid "Copy"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:403
+#: islet@timothe25.github.io/lib/tabs/claude.js:408
 msgid "Always"
 msgstr ""
 

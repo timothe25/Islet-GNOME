@@ -22,7 +22,6 @@ Dans GNOME, l'heure vit dans une pastille au milieu de la barre du haut. Islet e
 
 C'est le pendant Linux d'[Islet pour Mac](https://github.com/timothe25/Islet), sous forme d'**extension GNOME Shell** : pas d'application à lancer, pas de fenêtre, rien qui tourne en arrière-plan en dehors de GNOME.
 
-> *English summary: Islet turns GNOME's clock pill into a Dynamic Island. Around the clock: now playing (any MPRIS player), volume and brightness (instead of GNOME's pop-up), charging, Bluetooth devices, timer, Claude at work. Banners for notifications (instead of GNOME's), new songs, screenshots, finished timers and Claude's permission requests. Click the clock to open it: player and week calendar, notifications, quick notes and sketches (Ctrl+Alt+N), sound and brightness with an eyedropper (Ctrl+Alt+C), Claude (through Claude Code and your Claude account), timer and screen capture. Right-click the clock for GNOME's own calendar. GNOME 46 to 51, Wayland and X11, follows the system's light/dark style and accent colour. English and French.*
 
 ## Fonctionnalités
 
@@ -49,22 +48,29 @@ Notifications (à la place des bannières de GNOME, avec leur son ; « Ne pas d�
 | Accueil | Notes |
 |---|---|
 | ![Lecteur et semaine](docs/images/open-home.png) | ![Note avec liste de cases](docs/images/open-notes.png) |
-| Lecteur complet (barre de progression déplaçable) et la semaine avec les événements du jour, tirés des agendas de GNOME (Comptes en ligne). | **Ctrl+Alt+N, depuis n'importe où**, ouvre une note prête à écrire. La première ligne devient le titre, `- ` lance une liste, `[] ` une liste de cases à cocher (un clic coche). Échap referme. |
+| Lecteur complet (barre de progression déplaçable) et la semaine tirée des agendas de GNOME (Comptes en ligne) : flèches pour changer de semaine, un clic sur un jour affiche ses événements. | **Ctrl+Alt+N, depuis n'importe où**, ouvre une note prête à écrire. La première ligne devient le titre, `- ` lance une liste, `[] ` une liste de cases à cocher (un clic coche). Échap referme. |
 
 | Croquis | Claude |
 |---|---|
 | ![Croquis](docs/images/open-sketch.png) | ![Claude demande l'autorisation de modifier un fichier](docs/images/open-claude.png) |
-| Stylo dont l'épaisseur suit la vitesse du geste, surligneur, ligne, flèche, rectangle, ellipse (Maj pour contraindre), gomme, 7 couleurs, annuler / rétablir, copie en PNG. | Claude répond, lit vos fichiers, cherche sur le web, et modifie ou exécute **après votre accord** dans l'île. Utilise [Claude Code](https://code.claude.com/docs) et votre compte Claude, sans clé API. |
+| Stylo dont l'épaisseur suit la vitesse du geste, surligneur, ligne, flèche, rectangle, ellipse (Maj pour contraindre), gomme, 7 couleurs, 3 épaisseurs, annuler / rétablir, copie de tout le dessin en PNG. | Claude répond, lit vos fichiers, cherche sur le web, et modifie ou exécute **après votre accord** dans l'île. Le menu à côté de la barre d'écriture choisit le modèle, la réflexion et les actions permises, et connecte ou déconnecte votre compte. Utilise [Claude Code](https://code.claude.com/docs) et votre compte Claude, sans clé API. |
 
 | Notifications | Contrôles |
 |---|---|
 | ![Notifications](docs/images/open-notifications.png) | ![Contrôles](docs/images/open-controls.png) |
-| La liste de GNOME en cartes : un clic ouvre, la croix retire. « Ne pas déranger » en un clic. | Volume, luminosité de l'écran et du clavier, style sombre, éclairage nocturne, et la **pipette** (aussi **Ctrl+Alt+C**) avec HEX, RGB, HSL et l'historique. |
+| La liste de GNOME en cartes : un clic ouvre, la croix retire. « Ne pas déranger » en un clic. | Volume, luminosité de l'écran et du clavier, style sombre, éclairage nocturne, et la **pipette** (aussi **Ctrl+Alt+C**) : formats HEX, RGB, HSL, un clic sur la couleur ou son code la copie, un clic sur une ancienne couleur la reprend. |
 
 | Minuteur | Capture |
 |---|---|
 | ![Minuteur](docs/images/open-timer.png) | ![Capture](docs/images/open-capture.png) |
-| Préréglages de 1 à 25 min, +1 min, pause. | Les outils de capture de GNOME en un clic : photo ou vidéo de l'écran, d'une fenêtre ou d'une zone. |
+| Préréglages de 1 à 25 min, +1 min, pause. | Les outils de capture de GNOME en un clic (photo ou vidéo de l'écran, d'une fenêtre ou d'une zone), la dernière capture, et la même pipette que dans Contrôles. |
+
+| Semaine suivante | Menu de Claude |
+|---|---|
+| ![Calendrier : une autre semaine, un jour choisi](docs/images/open-calendar.png) | ![Menu de Claude : modèle, réflexion, actions, compte](docs/images/open-claude-menu.png) |
+| Les flèches changent de semaine ; le jour choisi est cerclé, aujourd'hui est plein. | Modèle, réflexion, actions permises, connexion et déconnexion, juste au-dessus de la barre d'écriture. |
+
+Chaque bouton « Copier » confirme d'une coche verte animée.
 
 **Thème clair**, couleur d'accent de GNOME ou de la pochette, trois tailles :
 

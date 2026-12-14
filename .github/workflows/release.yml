@@ -1,4 +1,4 @@
-name: Release
+name: Publication
 
 on:
   push:
@@ -26,5 +26,5 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           NOTES="$(awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2)"
-          gh release create "$GITHUB_REF_NAME" --title "Islet $GITHUB_REF_NAME" --notes "$NOTES" \
+          gh release create "$GITHUB_REF_NAME" --title "Islet pour GNOME ${GITHUB_REF_NAME#v}" --notes "$NOTES" \
             dist/islet@timothe25.github.io.zip dist/islet@timothe25.github.io.zip.sha256 dist/islet-ego.zip

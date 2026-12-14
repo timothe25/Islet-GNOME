@@ -1,4 +1,4 @@
-name: GNOME Shell
+name: Tests GNOME Shell
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
 
 jobs:
   lint:
+    name: Analyse du code
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +63,7 @@ jobs:
           path: shots
 
   package:
+    name: Archives de publication
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
@@ -88,7 +90,7 @@ jobs:
           path: dist
 
   install-script:
-    name: One-line installer (latest release)
+    name: Installation en une ligne (dernière version)
     runs-on: ubuntu-latest
     container: fedora:latest
     steps:
