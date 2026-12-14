@@ -362,6 +362,9 @@ export const Island = GObject.registerClass({
         }
         this._syncClock();
         this._spring.animateTo(this._target(state), this._preset());
+        // Place the layers for the new state before the next frame is drawn:
+        // a layer shown now must not appear one frame where the old state had it.
+        this._apply(this._spring.values);
         this._syncHover();
     }
 

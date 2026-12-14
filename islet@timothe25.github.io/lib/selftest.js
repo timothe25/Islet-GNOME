@@ -385,6 +385,8 @@ export async function run(controller, dir) {
             controller.open('claude');
             await wait(700);
             const claudeTab = controller.panel.tab('claude');
+            // Let the account check started by the tab finish (no Claude Code in the CI).
+            await waitFor(() => !['checking', 'signing-in'].includes(claudeTab._claude.account), 5000);
             claudeTab._claude.account = 'ready';
             claudeTab._claude.emit('account');
             await clickActor(claudeTab._optionsButton);
