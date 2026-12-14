@@ -1,0 +1,503 @@
+// SPDX-License-Identifier: MIT
+// The island: a black pill born from GNOME's clock that widens for live
+// activities, drops a banner for events, and opens into a panel.
+//
+// States:
+//   idle    – invisible; GNOME's own clock shows through, untouched.
+//   compact – the pill around the clock, with something on each side.
+//   banner  – a taller card under the clock (notification, new song…).
+//   open    – the full panel with tabs; modal like a GNOME menu.
+
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Graphene from 'gi://Graphene';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {Spring, Presets, mixColor, cssColor} from './spring.js';
+import {Palette} from './theme.js';
+
+export const State = {IDLE: 'idle', COMPACT: 'compact', BANNER: 'banner', OPEN: 'open'};
+
+const OPEN_RADIUS = 26;
+const BANNER_RADIUS = 24;
+
+export const Island = GObject.registerClass({
+    Signals: {
+        'activate': {param_types: [GObject.TYPE_INT]}, // mouse button
+        'closed': {},
+        'opened': {},
+        'scroll': {param_types: [GObject.TYPE_INT]}, // Clutter.ScrollDirection
+    },
+}, class IsletIsland extends St.Widget {
+    _init(theme) {
+        super._init({
+            name: 'isletIsland',
+            style_class: 'islet-island',
+            reactive: true,
+            track_hover: true,
+            clip_to_allocation: true,
+            layout_manager: new Clutter.FixedLayout(),
+            accessible_name: 'Islet',
+        });
+        this._theme = theme;
+        this._state = State.IDLE;
+        this._compact = null;
+        this._banner = null;
+        this._bannerSize = [0, 0];
+        this._grab = null;
+
+        this._dateMenu = Main.panel.statusArea.dateMenu;
+        this._clock = this._dateMenu?._clockDisplay ?? null;
+
+        // Behind the island: a soft shadow under the open panel.
+        this._shadow = new St.Widget({style_class: 'islet-shadow', opacity: 0, visible: false});
+
+        // Layers, cross-faded between states.
+        this._compactLayer = new St.BoxLayout({style_class: 'islet-compact', opacity: 0, visible: false});
+        this._leftBin = new St.Bin({style_class: 'islet-compact-side', x_expand: true, x_align: Clutter.ActorAlign.START});
+        this._clockLabel = new St.Label({style_class: 'islet-clock', y_align: Clutter.ActorAlign.CENTER});
+        this._rightBin = new St.Bin({style_class: 'islet-compact-side', x_expand: true, x_align: Clutter.ActorAlign.END});
+        this._compactLayer.add_child(this._leftBin);
+        this._compactLayer.add_child(this._clockLabel);
+        this._compactLayer.add_child(this._rightBin);
+        this._bannerLayer = new St.Bin({style_class: 'islet-banner', opacity: 0, visible: false});
+        this._openLayer = new St.Bin({style_class: 'islet-open', opacity: 0, visible: false,
+            pivot_point: new Graphene.Point({x: 0.5, y: 0})});
+        for (const layer of [this._compactLayer, this._bannerLayer, this._openLayer])
+            this.add_child(layer);
+
+        this._spring = new Spring(this, {x: 0, y: 0, w: 0, h: 0, r: 0, a: 0, o: 0}, v => this._apply(v));
+
+        Main.layoutManager.addTopChrome(this._shadow, {trackFullscreen: true});
+        Main.layoutManager.addTopChrome(this, {affectsInputRegion: true, trackFullscreen: true});
+
+        if (this._clock) {
+            this._clockLabel.text = this._clock.text;
+            this._clock.connectObject('notify::text', () => {
+                this._clockLabel.text = this._clock.text;
+                if (this._state === State.IDLE || this._state === State.COMPACT)
+                    this._retarget();
+            }, this);
+            this._dateMenu.connectObject('notify::allocation', () => this._retargetSoon(), this);
+        }
+        Main.layoutManager.connectObject('monitors-changed', () => this._retargetSoon(), this);
+        St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', () => this._retargetSoon(), this);
+        theme.connectObject('changed', () => {
+            this._syncLight();
+            this._retarget();
+        }, this);
+        this._syncLight();
+        Main.overview.connectObject('showing', () => this.close(), this);
+        global.display.connectObject('in-fullscreen-changed', () => this._retargetSoon(), this);
+
+        this.connect('notify::hover', () => this._onHover());
+        this.connect('destroy', () => this._onDestroy());
+        this._retargetSoon();
+    }
+
+    get state() {
+        return this._state;
+    }
+
+    get scale() {
+        return St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    }
+
+    // MARK: Geometry
+
+    /** The clock's highlight (the pill GNOME draws on hover), in stage coordinates. */
+    _clockRect() {
+        const clock = this._clock;
+        if (!clock || !clock.mapped) {
+            const monitor = Main.layoutManager.primaryMonitor;
+            const h = Math.round(Main.panel.height * 0.8);
+            const w = Math.round(80 * this.scale);
+            return {x: monitor.x + (monitor.width - w) / 2, y: monitor.y + (Main.panel.height - h) / 2, w, h};
+        }
+        const [x, y] = clock.get_transformed_position();
+        const [w, h] = clock.get_transformed_size();
+        const node = clock.get_theme_node();
+        const left = node.get_border_width(St.Side.LEFT);
+        const top = node.get_border_width(St.Side.TOP);
+        const right = node.get_border_width(St.Side.RIGHT);
+        const bottom = node.get_border_width(St.Side.BOTTOM);
+        return {x: x + left, y: y + top, w: w - left - right, h: h - top - bottom};
+    }
+
+    /** Width of the compact pill: the clock plus each side's content. */
+    _compactWidth(clock) {
+        const s = this.scale;
+        const side = bin => {
+            const child = bin.get_child();
+            if (!child)
+                return 0;
+            const [, natural] = child.get_preferred_width(-1);
+            return natural;
+        };
+        const sides = Math.max(side(this._leftBin), side(this._rightBin));
+        if (!sides)
+            return clock.w + 8 * s;
+        // Symmetric: the clock stays centred where GNOME puts it.
+        return clock.w + 2 * (sides + 14 * s);
+    }
+
+    _target(state) {
+        const clock = this._clockRect();
+        const s = this.scale;
+        const cx = clock.x + clock.w / 2;
+        const monitor = Main.layoutManager.primaryMonitor;
+        const clampX = (w) => Math.max(monitor.x + 8 * s, Math.min(cx - w / 2, monitor.x + monitor.width - w - 8 * s));
+        switch (state) {
+        case State.COMPACT: {
+            const hover = this.hover ? 1 : 0;
+            const w = this._compactWidth(clock) + hover * 6 * s;
+            const h = clock.h + hover * 2 * s;
+            return {x: clampX(w), y: clock.y - hover * s, w, h, r: h / 2, a: 1, o: 0};
+        }
+        case State.BANNER: {
+            const [bw, bh] = this._bannerSize;
+            const w = Math.max(bw * s, clock.w);
+            const h = bh * s;
+            return {x: clampX(w), y: clock.y, w, h, r: BANNER_RADIUS * s, a: 1, o: 0};
+        }
+        case State.OPEN: {
+            const [ow, oh] = this._theme.openSize;
+            const w = Math.min(ow * s, monitor.width - 16 * s);
+            const h = oh * s;
+            return {x: clampX(w), y: clock.y, w, h, r: OPEN_RADIUS * s, a: 1, o: 1};
+        }
+        default:
+            return {x: clock.x, y: clock.y, w: clock.w, h: clock.h, r: clock.h / 2, a: 0, o: 0};
+        }
+    }
+
+    _retargetSoon() {
+        if (this._retargetId)
+            return;
+        this._retargetId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._retargetId = 0;
+            this._retarget();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    /** Moves to the current state's geometry without re-running the transition. */
+    _retarget() {
+        const target = this._target(this._state);
+        if (this._spring.running)
+            this._spring.animateTo(target, this._preset());
+        else
+            this._spring.set(target);
+        this._syncClock();
+    }
+
+    /** The open panel follows light/dark; the pill and banners stay black. */
+    _syncLight() {
+        if (this._theme.dark)
+            this._openLayer.remove_style_class_name('islet-light');
+        else
+            this._openLayer.add_style_class_name('islet-light');
+    }
+
+    _preset() {
+        return Presets[this._theme.springPreset] ?? Presets.standard;
+    }
+
+    _apply({x, y, w, h, r, a, o}) {
+        this.set_position(Math.round(x), Math.round(y));
+        this.set_size(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+        const colors = this._theme.colors;
+        const bg = mixColor(Palette.pill, colors.bg, o);
+        bg[3] = a;
+        const border = this._theme.dark ? `rgba(255,255,255,${(0.07 * o).toFixed(3)})` : `rgba(0,0,0,${(0.08 * o).toFixed(3)})`;
+        this.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${o > 0.01 ? 1 : 0}px solid ${border};`);
+
+        const width = Math.round(w), height = Math.round(h);
+        if (this._compactLayer.visible) {
+            this._compactLayer.set_position(0, 0);
+            this._compactLayer.set_size(width, height);
+        }
+        if (this._bannerLayer.visible) {
+            const [bw, bh] = this._bannerSize.map(v => v * this.scale);
+            this._bannerLayer.set_size(bw, bh);
+            this._bannerLayer.set_position(Math.round((width - bw) / 2), 0);
+        }
+        if (this._openLayer.visible) {
+            this._openLayer.set_position(Math.round((width - this._openLayer.width) / 2), 0);
+        }
+        if (this._shadow.visible) {
+            this._shadow.set_position(Math.round(x), Math.round(y));
+            this._shadow.set_size(width, height);
+            this._shadow.opacity = Math.round(255 * Math.max(0, Math.min(1, (o - 0.6) / 0.4)));
+            this._shadow.set_style(`border-radius: ${Math.round(r)}px;`);
+        }
+    }
+
+    /** GNOME's clock hides while the pill shows its own copy on black. */
+    _syncClock() {
+        if (!this._clock)
+            return;
+        const hidden = this._state !== State.IDLE;
+        this._clock.opacity = hidden ? 0 : 255;
+    }
+
+    // MARK: States
+
+    _go(state) {
+        const previous = this._state;
+        this._state = state;
+        const layers = {
+            [State.COMPACT]: this._compactLayer,
+            [State.BANNER]: this._bannerLayer,
+            [State.OPEN]: this._openLayer,
+        };
+        // Fade the old content out quickly, the new one in once the shape has moved.
+        for (const [key, layer] of Object.entries(layers)) {
+            layer.remove_all_transitions();
+            if (key === state) {
+                if (!layer.visible) {
+                    layer.opacity = 0;
+                    layer.visible = true;
+                }
+                if (key === State.OPEN) {
+                    layer.scale_x = layer.scale_y = 0.96;
+                    layer.ease({scale_x: 1, scale_y: 1, duration: 320, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+                }
+                layer.ease({opacity: 255, delay: previous === State.IDLE || key === State.COMPACT ? 60 : 110,
+                    duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            } else if (layer.visible) {
+                layer.ease({opacity: 0, duration: 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    onStopped: finished => {
+                        if (finished && this._state !== key)
+                            layer.visible = false;
+                    }});
+            }
+        }
+        this._shadow.visible = state === State.OPEN || this._shadow.opacity > 0;
+        if (state === State.OPEN)
+            this._shadow.visible = true;
+        this._syncClock();
+        this._spring.animateTo(this._target(state), this._preset(), () => {
+            if (this._state !== State.OPEN)
+                this._shadow.visible = false;
+        });
+        this._syncDateMenuHover();
+    }
+
+    /**
+     * Shows content around the clock, or nothing (null) to go back to GNOME's clock.
+     *
+     * @param {Clutter.Actor|null} left - shown left of the clock
+     * @param {Clutter.Actor|null} right - shown right of the clock
+     */
+    setCompact(left, right) {
+        this._replaceChild(this._leftBin, left);
+        this._replaceChild(this._rightBin, right);
+        this._compact = left || right ? {left, right} : null;
+        if (this._state === State.OPEN || this._state === State.BANNER)
+            return;
+        this._go(this._compact ? State.COMPACT : State.IDLE);
+    }
+
+    /** Call after the compact content changed size. */
+    relayoutCompact() {
+        if (this._state === State.COMPACT)
+            this._spring.animateTo(this._target(State.COMPACT), this._preset());
+    }
+
+    _replaceChild(bin, child) {
+        const old = bin.get_child();
+        if (old === child)
+            return;
+        bin.set_child(child);
+        if (old && old !== child)
+            old.destroy();
+    }
+
+    /**
+     * Shows a banner under the clock. It stays until hideBanner() (the caller
+     * owns the timing); `actor` is destroyed when replaced.
+     *
+     * @param {Clutter.Actor} actor - its content
+     * @param {number} width - in logical pixels
+     * @param {number} height - in logical pixels
+     */
+    showBanner(actor, width, height) {
+        this._bannerSize = [width, height];
+        const old = this._bannerLayer.get_child();
+        this._bannerLayer.set_child(actor);
+        old?.destroy();
+        if (this._state === State.OPEN)
+            return;
+        if (this._state === State.BANNER) {
+            // Next banner: a little pulse instead of a full transition.
+            actor.opacity = 0;
+            actor.ease({opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            this._spring.animateTo(this._target(State.BANNER), this._preset());
+            return;
+        }
+        this._go(State.BANNER);
+    }
+
+    hideBanner() {
+        if (this._state === State.BANNER)
+            this._go(this._compact ? State.COMPACT : State.IDLE);
+        const old = this._bannerLayer.get_child();
+        if (old) {
+            // Destroyed once faded out.
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                if (this._bannerLayer?.get_child() === old && this._state !== State.BANNER)
+                    this._bannerLayer.set_child(null);
+                if (!old.get_parent())
+                    old.destroy();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
+    get bannerVisible() {
+        return this._state === State.BANNER;
+    }
+
+    /** The open panel's content (set once). */
+    setOpenContent(actor) {
+        const [ow, oh] = this._theme.openSize;
+        actor.set_size(ow * this.scale, oh * this.scale);
+        this._openLayer.set_child(actor);
+        this._openContent = actor;
+        this._theme.connectObject('changed', () => {
+            const [w, h] = this._theme.openSize;
+            actor.set_size(w * this.scale, h * this.scale);
+        }, this);
+    }
+
+    open() {
+        if (this._state === State.OPEN)
+            return true;
+        if (Main.overview.visible)
+            Main.overview.hide();
+        const grab = Main.pushModal(this, {actionMode: Shell.ActionMode.POPUP});
+        if (grab.get_seat_state() === Clutter.GrabState.NONE) {
+            Main.popModal(grab);
+            return false;
+        }
+        this._grab = grab;
+        this._capturedId = this.connect('captured-event', (_a, event) => this._onCaptured(event));
+        this._go(State.OPEN);
+        this.emit('opened');
+        return true;
+    }
+
+    close() {
+        if (this._state !== State.OPEN)
+            return;
+        if (this._capturedId) {
+            this.disconnect(this._capturedId);
+            this._capturedId = 0;
+        }
+        if (this._grab) {
+            Main.popModal(this._grab);
+            this._grab = null;
+        }
+        const banner = this._bannerLayer.get_child();
+        this._go(banner ? State.BANNER : this._compact ? State.COMPACT : State.IDLE);
+        this.emit('closed');
+    }
+
+    toggle() {
+        if (this._state === State.OPEN)
+            this.close();
+        else
+            this.open();
+    }
+
+    _onCaptured(event) {
+        const type = event.type();
+        if (type === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape) {
+            // Let an open popup inside the island (e.g. an entry's menu) take it first.
+            this.close();
+            return Clutter.EVENT_STOP;
+        }
+        if (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN) {
+            const [x, y] = event.get_coords();
+            const [ix, iy] = this.get_transformed_position();
+            const [iw, ih] = this.get_transformed_size();
+            if (x < ix || y < iy || x > ix + iw || y > iy + ih) {
+                this.close();
+                return Clutter.EVENT_STOP;
+            }
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    // MARK: Input
+
+    _onHover() {
+        this._syncDateMenuHover();
+        if (this._state === State.COMPACT)
+            this._spring.animateTo(this._target(State.COMPACT), this._preset());
+    }
+
+    /** While invisible over GNOME's clock, hovering lights GNOME's own pill. */
+    _syncDateMenuHover() {
+        if (!this._dateMenu)
+            return;
+        if (this._state === State.IDLE && this.hover)
+            this._dateMenu.add_style_pseudo_class('hover');
+        else
+            this._dateMenu.remove_style_pseudo_class('hover');
+    }
+
+    vfunc_button_release_event(event) {
+        if (this._state === State.OPEN)
+            return Clutter.EVENT_PROPAGATE;
+        this.emit('activate', event.get_button());
+        return Clutter.EVENT_STOP;
+    }
+
+    vfunc_button_press_event() {
+        return this._state === State.OPEN ? Clutter.EVENT_PROPAGATE : Clutter.EVENT_STOP;
+    }
+
+    vfunc_touch_event(event) {
+        if (this._state !== State.OPEN && event.type() === Clutter.EventType.TOUCH_END) {
+            this.emit('activate', 1);
+            return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    vfunc_scroll_event(event) {
+        if (this._state === State.OPEN)
+            return Clutter.EVENT_PROPAGATE;
+        this.emit('scroll', event.get_scroll_direction());
+        return Clutter.EVENT_STOP;
+    }
+
+    // MARK: Teardown
+
+    _onDestroy() {
+        if (this._retargetId)
+            GLib.source_remove(this._retargetId);
+        if (this._grab) {
+            Main.popModal(this._grab);
+            this._grab = null;
+        }
+        this._spring.destroy();
+        if (this._clock) {
+            this._clock.opacity = 255;
+            this._clock.disconnectObject(this);
+        }
+        this._dateMenu?.remove_style_pseudo_class('hover');
+        this._dateMenu?.disconnectObject(this);
+        Main.layoutManager.disconnectObject(this);
+        St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
+        this._theme.disconnectObject(this);
+        Main.overview.disconnectObject(this);
+        global.display.disconnectObject(this);
+        this._shadow.destroy();
+    }
+});

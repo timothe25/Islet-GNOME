@@ -1,0 +1,7 @@
+islet@timothe25.github.io/locale/
+islet@timothe25.github.io/schemas/gschemas.compiled
+dist/
+shots/
+node_modules/
+*.zip
+.DS_Store

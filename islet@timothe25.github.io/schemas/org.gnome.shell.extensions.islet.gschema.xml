@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="islet">
+  <schema id="org.gnome.shell.extensions.islet" path="/org/gnome/shell/extensions/islet/">
+    <!-- Behaviour -->
+    <key name="clock-click" type="s">
+      <choices><choice value="island"/><choice value="calendar"/></choices>
+      <default>'island'</default>
+      <summary>What a click on the clock opens</summary>
+    </key>
+    <key name="replace-osd" type="b">
+      <default>true</default>
+      <summary>Show volume and brightness in the island instead of GNOME's on-screen display</summary>
+    </key>
+    <key name="replace-banners" type="b">
+      <default>true</default>
+      <summary>Show notification banners in the island instead of at the top of the screen</summary>
+    </key>
+    <key name="track-preview" type="b">
+      <default>true</default>
+      <summary>Show the title of each new song</summary>
+    </key>
+
+    <!-- Appearance -->
+    <key name="theme" type="s">
+      <choices><choice value="auto"/><choice value="dark"/><choice value="light"/></choices>
+      <default>'auto'</default>
+      <summary>Open island style</summary>
+    </key>
+    <key name="accent" type="s">
+      <choices>
+        <choice value="artwork"/><choice value="system"/><choice value="blue"/><choice value="teal"/>
+        <choice value="green"/><choice value="yellow"/><choice value="orange"/><choice value="red"/>
+        <choice value="pink"/><choice value="purple"/><choice value="slate"/>
+      </choices>
+      <default>'artwork'</default>
+      <summary>Accent colour</summary>
+    </key>
+    <key name="island-size" type="s">
+      <choices><choice value="compact"/><choice value="standard"/><choice value="large"/></choices>
+      <default>'standard'</default>
+      <summary>Open island size</summary>
+    </key>
+    <key name="animation-speed" type="s">
+      <choices><choice value="gentle"/><choice value="standard"/><choice value="brisk"/></choices>
+      <default>'standard'</default>
+      <summary>Animation feel</summary>
+    </key>
+
+    <!-- Activities -->
+    <key name="activity-media" type="b"><default>true</default><summary>Now playing</summary></key>
+    <key name="activity-volume" type="b"><default>true</default><summary>Volume</summary></key>
+    <key name="activity-brightness" type="b"><default>true</default><summary>Brightness</summary></key>
+    <key name="activity-battery" type="b"><default>true</default><summary>Charging and low battery</summary></key>
+    <key name="activity-bluetooth" type="b"><default>true</default><summary>Bluetooth devices</summary></key>
+    <key name="activity-notifications" type="b"><default>true</default><summary>Notifications</summary></key>
+    <key name="activity-screenshot" type="b"><default>true</default><summary>Screenshots</summary></key>
+    <key name="activity-claude" type="b"><default>true</default><summary>Claude</summary></key>
+
+    <!-- Tabs -->
+    <key name="tab-order" type="as">
+      <default>['home', 'notifications', 'notes', 'controls', 'claude', 'timer', 'capture']</default>
+      <summary>Tab order</summary>
+    </key>
+    <key name="hidden-tabs" type="as">
+      <default>[]</default>
+      <summary>Hidden tabs</summary>
+    </key>
+    <key name="last-tab" type="s">
+      <default>'home'</default>
+      <summary>Last tab shown</summary>
+    </key>
+
+    <!-- Shortcuts -->
+    <key name="quick-note-shortcut" type="as">
+      <default><![CDATA[['<Control><Alt>n']]]></default>
+      <summary>New quick note</summary>
+    </key>
+    <key name="color-picker-shortcut" type="as">
+      <default><![CDATA[['<Control><Alt>c']]]></default>
+      <summary>Eyedropper</summary>
+    </key>
+    <key name="toggle-island-shortcut" type="as">
+      <default>[]</default>
+      <summary>Open or close the island</summary>
+    </key>
+
+    <!-- Claude -->
+    <key name="claude-model" type="s">
+      <default>'claude-opus-5-5'</default>
+      <summary>Claude model</summary>
+    </key>
+    <key name="claude-effort" type="s">
+      <choices><choice value="low"/><choice value="medium"/><choice value="high"/></choices>
+      <default>'low'</default>
+      <summary>Answer depth</summary>
+    </key>
+    <key name="claude-autonomy" type="s">
+      <choices><choice value="ask"/><choice value="accept-edits"/></choices>
+      <default>'ask'</default>
+      <summary>What Claude may do without asking</summary>
+    </key>
+    <key name="claude-folder" type="s">
+      <default>''</default>
+      <summary>Claude's working folder (empty: home folder)</summary>
+    </key>
+
+    <!-- State -->
+    <key name="color-history" type="as"><default>[]</default><summary>Recently picked colours</summary></key>
+    <key name="timer-total" type="i"><default>0</default><summary>Timer length in seconds</summary></key>
+    <key name="timer-end" type="x"><default>0</default><summary>Running timer's end (microseconds since the epoch)</summary></key>
+    <key name="timer-paused" type="i"><default>0</default><summary>Paused timer's remaining seconds</summary></key>
+  </schema>
+</schemalist>

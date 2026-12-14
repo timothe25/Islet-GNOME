@@ -1,0 +1,55 @@
+#!/bin/bash
+# Starts a headless GNOME Shell with Islet enabled in self-test mode: every island
+# state is shown and saved as a PNG in the output folder, then the shell quits.
+# Usage: tests/run-shell.sh <output-folder>   (run in a throwaway container)
+set -uo pipefail
+
+OUT="$(realpath -m "${1:-islet-shots}")"
+UUID=islet@timothe25.github.io
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p "$OUT"
+
+DEST="$HOME/.local/share/gnome-shell/extensions/$UUID"
+rm -rf "$DEST"
+mkdir -p "$(dirname "$DEST")"
+cp -r "$ROOT/$UUID" "$DEST"
+glib-compile-schemas "$DEST/schemas"
+
+export XDG_RUNTIME_DIR
+XDG_RUNTIME_DIR="$(mktemp -d)"
+chmod 700 "$XDG_RUNTIME_DIR"
+export GSETTINGS_BACKEND=keyfile
+export ISLET_SELFTEST="$OUT"
+export LANG="${LANG:-fr_FR.UTF-8}"
+
+gsettings set org.gnome.shell disable-user-extensions false
+gsettings set org.gnome.shell enabled-extensions "['$UUID']"
+gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
+gsettings set org.gnome.desktop.interface clock-show-weekday true || true
+
+ARGS=(--headless --virtual-monitor 1600x900)
+HELP="$(gnome-shell --help 2>&1)"
+grep -q -- '--wayland' <<<"$HELP" && ARGS+=(--wayland)
+grep -q -- '--no-x11' <<<"$HELP" && ARGS+=(--no-x11)
+gnome-shell --version | tee "$OUT/version.txt"
+
+echo "Running: gnome-shell ${ARGS[*]}"
+timeout 420 gnome-shell "${ARGS[@]}" >"$OUT/shell.log" 2>&1
+STATUS=$?
+echo "gnome-shell exited with $STATUS"
+
+grep -E "Islet|islet|JS ERROR|JS WARNING|Extension .* had error|TypeError|ReferenceError|SyntaxError" "$OUT/shell.log" | grep -v "selftest: shot" | head -200 > "$OUT/errors.txt" || true
+cat "$OUT/selftest.log" 2>/dev/null
+echo "---- relevant shell log ----"
+cat "$OUT/errors.txt"
+
+if [ ! -f "$OUT/done" ]; then
+  echo "Self-test did not finish"
+  tail -80 "$OUT/shell.log"
+  exit 1
+fi
+if grep -qE "FAILED|JS ERROR|had error" "$OUT/selftest.log" "$OUT/errors.txt"; then
+  echo "Errors found"
+  exit 1
+fi
+echo "Self-test passed"

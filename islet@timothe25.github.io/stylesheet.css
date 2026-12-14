@@ -1,0 +1,875 @@
+/* SPDX-License-Identifier: MIT */
+/* Islet. Colours that depend on settings (accent, artwork) are set from code. */
+
+/* ── Island ─────────────────────────────────────────────── */
+
+.islet-island {
+  color: #fff;
+  font-feature-settings: "tnum";
+}
+
+.islet-shadow {
+  box-shadow: 0 10px 32px 2px rgba(0, 0, 0, 0.38);
+  background-color: transparent;
+}
+
+/* Around the clock */
+.islet-compact {
+  padding: 0 10px;
+}
+
+.islet-clock {
+  font-weight: bold;
+  color: #fff;
+  font-feature-settings: "tnum";
+}
+
+.islet-compact-side {
+  min-width: 0;
+}
+
+.islet-compact-text {
+  font-weight: bold;
+  font-size: 0.95em;
+}
+
+.islet-tnum {
+  font-feature-settings: "tnum";
+}
+
+.islet-compact-icon,
+.islet-compact-claude {
+  color: #fff;
+}
+
+/* Banners (always on black) */
+.islet-banner {
+  color: #fff;
+}
+
+.islet-banner-box {
+  padding: 10px 16px 10px 12px;
+  spacing: 12px;
+}
+
+.islet-banner-text {
+  spacing: 1px;
+}
+
+.islet-banner-title {
+  font-weight: bold;
+  color: #fff;
+}
+
+.islet-banner-subtitle {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.92em;
+}
+
+.islet-banner-app {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85em;
+}
+
+.islet-banner-icon {
+  border-radius: 10px;
+}
+
+.islet-banner-symbol {
+  color: #fff;
+  padding: 0 6px;
+}
+
+.islet-banner-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.islet-banner-buttons {
+  spacing: 6px;
+}
+
+/* Small pieces */
+.islet-equalizer {
+  spacing: 2px;
+}
+
+.islet-equalizer-bar {
+  background-color: #fff;
+  border-radius: 2px;
+}
+
+.islet-level {
+  height: 6px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.islet-level-fill {
+  border-radius: 3px;
+  background-color: #fff;
+}
+
+.islet-artwork {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.islet-artwork-placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Open island ────────────────────────────────────────── */
+
+.islet-open {
+  color: #fff;
+}
+
+.islet-panel {
+  padding: 10px 14px 14px 14px;
+  spacing: 10px;
+}
+
+.islet-panel-header {
+  spacing: 8px;
+  min-height: 34px;
+}
+
+.islet-tabbar {
+  spacing: 2px;
+}
+
+.islet-tab {
+  padding: 7px 11px;
+  border-radius: 99px;
+  color: rgba(255, 255, 255, 0.6);
+  transition-duration: 150ms;
+}
+
+.islet-tab:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.islet-tab:checked {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.islet-tab:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.islet-panel-title {
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 0 6px;
+}
+
+.islet-icon-button,
+.islet-tool {
+  padding: 7px;
+  border-radius: 99px;
+  color: rgba(255, 255, 255, 0.75);
+  transition-duration: 150ms;
+}
+
+.islet-icon-button:hover,
+.islet-tool:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.islet-tool:checked {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.islet-separator {
+  width: 1px;
+  margin: 4px 14px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.islet-scroll {
+  min-height: 0;
+}
+
+/* Text */
+.islet-secondary {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.islet-caption {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85em;
+}
+
+.islet-center {
+  text-align: center;
+}
+
+.islet-hint {
+  padding-top: 6px;
+}
+
+/* Buttons */
+.islet-button-box {
+  spacing: 6px;
+}
+
+.islet-button,
+.islet-chip,
+.islet-preset,
+.islet-format,
+.islet-toggle,
+.islet-source-chip,
+.islet-code-chip {
+  border-radius: 99px;
+  padding: 6px 13px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  transition-duration: 150ms;
+}
+
+.islet-button:hover,
+.islet-chip:hover,
+.islet-preset:hover,
+.islet-format:hover,
+.islet-toggle:hover,
+.islet-source-chip:hover,
+.islet-code-chip:hover {
+  background-color: rgba(255, 255, 255, 0.17);
+}
+
+.islet-chip:checked,
+.islet-format:checked,
+.islet-toggle:checked {
+  background-color: #fff;
+  color: #111;
+}
+
+.islet-button {
+  padding: 8px 16px;
+  font-weight: bold;
+}
+
+.islet-accent-button {
+  background-color: #3584e4;
+}
+
+.islet-chip-dark {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.islet-source-chip {
+  font-size: 0.85em;
+  padding: 3px 10px;
+}
+
+.islet-code-chip {
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+.islet-undo-chip {
+  background-color: rgba(53, 132, 228, 0.35);
+}
+
+/* Empty states */
+.islet-empty {
+  spacing: 6px;
+}
+
+.islet-empty-icon {
+  color: rgba(255, 255, 255, 0.35);
+  padding-bottom: 4px;
+}
+
+.islet-empty-title {
+  font-weight: bold;
+  font-size: 1.05em;
+}
+
+/* Home */
+.islet-home {
+  spacing: 0;
+}
+
+.islet-player {
+  spacing: 10px;
+}
+
+.islet-player-top {
+  spacing: 14px;
+}
+
+.islet-art-button {
+  border-radius: 14px;
+}
+
+.islet-player-info {
+  spacing: 1px;
+}
+
+.islet-player-title {
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.islet-progress {
+  spacing: 10px;
+}
+
+.islet-time {
+  font-size: 0.8em;
+  color: rgba(255, 255, 255, 0.55);
+  font-feature-settings: "tnum";
+  min-width: 32px;
+}
+
+.islet-player-controls {
+  spacing: 18px;
+}
+
+.islet-media-button {
+  padding: 8px;
+  border-radius: 99px;
+  color: #fff;
+  transition-duration: 150ms;
+}
+
+.islet-media-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.islet-media-play {
+  padding: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.islet-agenda {
+  spacing: 8px;
+  width: 230px;
+}
+
+.islet-agenda-date {
+  font-weight: bold;
+  font-size: 1.05em;
+}
+
+.islet-week {
+  spacing: 2px;
+}
+
+.islet-day {
+  spacing: 2px;
+}
+
+.islet-day-name {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.islet-day-number {
+  font-size: 0.9em;
+  font-weight: bold;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 12px;
+  text-align: center;
+  padding-top: 3px;
+}
+
+.islet-today .islet-day-number {
+  color: #fff;
+}
+
+.islet-day-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.islet-events {
+  spacing: 6px;
+}
+
+.islet-event {
+  spacing: 8px;
+}
+
+.islet-event-bar {
+  width: 3px;
+  border-radius: 2px;
+}
+
+.islet-event-title {
+  font-weight: bold;
+}
+
+/* Notifications */
+.islet-notifications,
+.islet-claude,
+.islet-capture {
+  spacing: 8px;
+}
+
+.islet-toolbar {
+  spacing: 6px;
+}
+
+.islet-cards {
+  spacing: 6px;
+}
+
+.islet-card {
+  border-radius: 16px;
+  padding: 10px 10px 10px 12px;
+  background-color: rgba(255, 255, 255, 0.07);
+  transition-duration: 150ms;
+}
+
+.islet-card:hover {
+  background-color: rgba(255, 255, 255, 0.11);
+}
+
+.islet-card > StBoxLayout {
+  spacing: 12px;
+}
+
+.islet-card-title {
+  font-weight: bold;
+}
+
+.islet-card-body {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.islet-card-close {
+  padding: 5px;
+}
+
+/* Timer */
+.islet-timer {
+  spacing: 28px;
+  padding: 0 12px;
+}
+
+.islet-timer-time {
+  font-size: 1.9em;
+  font-weight: bold;
+  font-feature-settings: "tnum";
+}
+
+.islet-timer-side {
+  spacing: 16px;
+}
+
+.islet-presets {
+  spacing-rows: 8px;
+  spacing-columns: 8px;
+}
+
+.islet-preset {
+  padding: 10px 0;
+  font-weight: bold;
+}
+
+.islet-timer-controls {
+  spacing: 12px;
+}
+
+/* Notes */
+.islet-notes {
+  spacing: 12px;
+}
+
+.islet-notes-sidebar {
+  width: 168px;
+  spacing: 8px;
+}
+
+.islet-notes-create {
+  spacing: 6px;
+}
+
+.islet-notes-list {
+  spacing: 2px;
+}
+
+.islet-note-row {
+  border-radius: 12px;
+  padding: 7px 10px;
+  transition-duration: 150ms;
+}
+
+.islet-note-row:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.islet-note-row:checked {
+  background-color: rgba(255, 255, 255, 0.13);
+}
+
+.islet-note-row-title {
+  font-weight: bold;
+}
+
+.islet-note-editor {
+  spacing: 6px;
+}
+
+.islet-note-toolbar {
+  spacing: 4px;
+  min-height: 30px;
+}
+
+.islet-segment {
+  spacing: 0;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.islet-segment .islet-tool {
+  padding: 6px 7px;
+}
+
+.islet-colors {
+  spacing: 5px;
+  padding: 0 6px;
+}
+
+.islet-color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.islet-color-dot:checked {
+  border: 2px solid #fff;
+}
+
+.islet-width-dot {
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.islet-note-entry {
+  border: none;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  caret-color: #fff;
+  selection-background-color: rgba(53, 132, 228, 0.6);
+  box-shadow: none;
+}
+
+.islet-note-entry:focus {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.islet-canvas-frame {
+  border-radius: 14px;
+  background-color: #fbfbfa;
+}
+
+/* Controls */
+.islet-controls {
+  spacing: 0;
+}
+
+.islet-controls-left {
+  spacing: 12px;
+}
+
+.islet-slider-row {
+  spacing: 10px;
+}
+
+.islet-slider-row StIcon {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.islet-slider-bin {
+  padding: 4px 0;
+}
+
+.islet-slider-value {
+  min-width: 52px;
+  text-align: right;
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.6);
+  font-feature-settings: "tnum";
+}
+
+.islet-toggles {
+  spacing: 8px;
+  padding-top: 6px;
+}
+
+.islet-toggle {
+  padding: 10px 12px;
+}
+
+.islet-eyedropper {
+  width: 210px;
+  spacing: 10px;
+}
+
+.islet-eyedropper > StBoxLayout {
+  spacing: 12px;
+}
+
+.islet-swatch-large {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.islet-color-code {
+  font-weight: bold;
+  font-family: monospace;
+}
+
+.islet-formats {
+  spacing: 4px;
+  padding-top: 4px;
+}
+
+.islet-format {
+  padding: 3px 9px;
+  font-size: 0.8em;
+}
+
+.islet-history {
+  spacing: 6px;
+}
+
+.islet-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Claude */
+.islet-chat {
+  spacing: 14px;
+  padding-right: 6px;
+}
+
+.islet-exchange {
+  spacing: 8px;
+}
+
+.islet-question {
+  border-radius: 16px;
+  padding: 7px 13px;
+  color: #fff;
+  max-width: 420px;
+}
+
+.islet-answer {
+  spacing: 6px;
+}
+
+.islet-answer-text {
+  line-height: 1.35;
+}
+
+.islet-step {
+  spacing: 8px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.05);
+  font-size: 0.9em;
+}
+
+.islet-step-state {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.islet-status {
+  font-size: 0.9em;
+}
+
+.islet-answer-footer {
+  spacing: 6px;
+}
+
+.islet-permission {
+  border-radius: 16px;
+  padding: 12px 14px;
+  spacing: 6px;
+  background-color: rgba(217, 119, 87, 0.16);
+  border: 1px solid rgba(217, 119, 87, 0.45);
+}
+
+.islet-permission-head {
+  spacing: 8px;
+}
+
+.islet-permission-title {
+  font-weight: bold;
+}
+
+.islet-permission-preview {
+  font-family: monospace;
+  font-size: 0.85em;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.islet-permission-buttons {
+  spacing: 6px;
+  padding-top: 4px;
+}
+
+.islet-chat-input {
+  spacing: 8px;
+}
+
+.islet-entry {
+  border-radius: 99px;
+  padding: 8px 14px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  caret-color: #fff;
+  box-shadow: none;
+}
+
+.islet-entry:focus {
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.islet-send {
+  padding: 8px;
+  border-radius: 99px;
+  color: #fff;
+}
+
+.islet-claude-mark {
+  color: #d97757;
+}
+
+/* Capture */
+.islet-big-buttons {
+  spacing: 10px;
+}
+
+.islet-big-button {
+  border-radius: 18px;
+  padding: 16px 8px;
+  background-color: rgba(255, 255, 255, 0.07);
+  transition-duration: 150ms;
+}
+
+.islet-big-button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.islet-big-button-box {
+  spacing: 4px;
+}
+
+.islet-big-button-icon {
+  padding-bottom: 6px;
+}
+
+.islet-big-button-title {
+  font-weight: bold;
+}
+
+.islet-recent {
+  spacing: 12px;
+  padding: 8px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Eyedropper overlay */
+.islet-picker-cover {
+  background-color: transparent;
+}
+
+.islet-picker-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Light open island ──────────────────────────────────── */
+
+.islet-light { color: #16161a; }
+.islet-light .islet-tab { color: rgba(0, 0, 0, 0.55); }
+.islet-light .islet-tab:hover { background-color: rgba(0, 0, 0, 0.06); color: #000; }
+.islet-light .islet-tab:checked { background-color: rgba(0, 0, 0, 0.09); color: #000; }
+.islet-light .islet-panel-title,
+.islet-light .islet-caption,
+.islet-light .islet-day-name,
+.islet-light .islet-time { color: rgba(0, 0, 0, 0.5); }
+.islet-light .islet-secondary,
+.islet-light .islet-slider-value,
+.islet-light .islet-step-state { color: rgba(0, 0, 0, 0.6); }
+.islet-light .islet-card-body { color: rgba(0, 0, 0, 0.7); }
+.islet-light .islet-icon-button,
+.islet-light .islet-tool,
+.islet-light .islet-media-button,
+.islet-light .islet-slider-row StIcon { color: rgba(0, 0, 0, 0.72); }
+.islet-light .islet-icon-button:hover,
+.islet-light .islet-tool:hover,
+.islet-light .islet-media-button:hover { background-color: rgba(0, 0, 0, 0.07); color: #000; }
+.islet-light .islet-tool:checked { background-color: rgba(0, 0, 0, 0.12); color: #000; }
+.islet-light .islet-media-play { background-color: rgba(0, 0, 0, 0.07); }
+.islet-light .islet-separator { background-color: rgba(0, 0, 0, 0.08); }
+.islet-light .islet-button,
+.islet-light .islet-chip,
+.islet-light .islet-preset,
+.islet-light .islet-format,
+.islet-light .islet-toggle,
+.islet-light .islet-source-chip,
+.islet-light .islet-code-chip { background-color: rgba(0, 0, 0, 0.06); color: #16161a; }
+.islet-light .islet-button:hover,
+.islet-light .islet-chip:hover,
+.islet-light .islet-preset:hover,
+.islet-light .islet-format:hover,
+.islet-light .islet-toggle:hover { background-color: rgba(0, 0, 0, 0.1); }
+.islet-light .islet-chip:checked,
+.islet-light .islet-format:checked,
+.islet-light .islet-toggle:checked { background-color: #16161a; color: #fff; }
+.islet-light .islet-accent-button { color: #fff; }
+.islet-light .islet-card,
+.islet-light .islet-recent,
+.islet-light .islet-big-button,
+.islet-light .islet-step { background-color: rgba(0, 0, 0, 0.04); }
+.islet-light .islet-card:hover,
+.islet-light .islet-big-button:hover { background-color: rgba(0, 0, 0, 0.07); }
+.islet-light .islet-note-row:hover { background-color: rgba(0, 0, 0, 0.05); }
+.islet-light .islet-note-row:checked { background-color: rgba(0, 0, 0, 0.08); }
+.islet-light .islet-segment { background-color: rgba(0, 0, 0, 0.05); }
+.islet-light .islet-note-entry,
+.islet-light .islet-entry { background-color: rgba(0, 0, 0, 0.05); color: #16161a; caret-color: #16161a; }
+.islet-light .islet-canvas-frame { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.islet-light .islet-empty-icon { color: rgba(0, 0, 0, 0.3); }
+.islet-light .islet-artwork { background-color: rgba(0, 0, 0, 0.07); }
+.islet-light .islet-artwork-placeholder { color: rgba(0, 0, 0, 0.45); }
+.islet-light .islet-day-dot { background-color: rgba(0, 0, 0, 0.4); }
+.islet-light .islet-equalizer-bar { background-color: #16161a; }
+.islet-light .islet-swatch-large,
+.islet-light .islet-swatch { border-color: rgba(0, 0, 0, 0.15); }
+.islet-light .islet-width-dot { background-color: rgba(0, 0, 0, 0.75); }
+.islet-light .islet-color-dot { border-color: rgba(0, 0, 0, 0.12); }
+.islet-light .islet-color-dot:checked { border-color: #16161a; }
+.islet-light .islet-permission-preview { background-color: rgba(0, 0, 0, 0.05); }

@@ -1,0 +1,62 @@
+name: GNOME Shell
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes eslint@9 .
+      - name: Settings schema
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libglib2.0-bin gettext >/dev/null
+          glib-compile-schemas --strict --dry-run islet@timothe25.github.io/schemas
+          for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done
+
+  shell:
+    name: GNOME ${{ matrix.gnome }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {gnome: '46', image: 'ubuntu:24.04'}
+          - {gnome: '48', image: 'debian:trixie'}
+          - {gnome: '49', image: 'fedora:43'}
+          - {gnome: '50', image: 'ubuntu:26.04'}
+          - {gnome: 'latest', image: 'fedora:latest'}
+    container:
+      image: ${{ matrix.image }}
+      options: --privileged
+    steps:
+      - name: Install GNOME Shell
+        run: |
+          if command -v dnf >/dev/null; then
+            dnf -y -q install gnome-shell mesa-dri-drivers dbus-daemon glib2 gettext procps-ng \
+              google-noto-sans-fonts cantarell-fonts glibc-langpack-fr >/dev/null
+            dnf -y -q install adwaita-sans-fonts >/dev/null 2>&1 || true
+          else
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq gnome-shell libgl1-mesa-dri dbus dbus-x11 libglib2.0-bin gettext \
+              fonts-cantarell locales procps >/dev/null
+            sed -i 's/# fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
+          fi
+          gnome-shell --version
+      - uses: actions/checkout@v4
+      - name: Build translations
+        run: ./scripts/build-locale.sh
+      - name: Run the island in a headless GNOME Shell
+        run: dbus-run-session -- ./tests/run-shell.sh "$GITHUB_WORKSPACE/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-gnome-${{ matrix.gnome }}
+          path: shots
