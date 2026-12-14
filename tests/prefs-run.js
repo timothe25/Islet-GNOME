@@ -42,6 +42,7 @@ app.connect('activate', async () => {
     printerr('step: activated');
     try {
         const window = new Adw.PreferencesWindow({application: app});
+        printerr('step: window created');
         await prefs.fillPreferencesWindow(window);
         printerr('step: window filled');
         window.present();

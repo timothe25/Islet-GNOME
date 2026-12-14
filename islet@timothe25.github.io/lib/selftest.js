@@ -378,6 +378,9 @@ export async function run(controller, dir) {
             const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE});
             launcher.setenv('WAYLAND_DISPLAY', global.context?.get_wayland_compositor?.()?.get_display_name?.() ?? 'wayland-0', true);
             launcher.setenv('GDK_BACKEND', 'wayland', true);
+            // The container's accessibility bus answers slowly: GTK would wait on it.
+            launcher.setenv('GTK_A11Y', 'none', true);
+            launcher.setenv('NO_AT_BRIDGE', '1', true);
             const libdir = GLib.getenv('ISLET_SHELL_LIBDIR');
             if (libdir) {
                 launcher.setenv('GI_TYPELIB_PATH', libdir, true);
