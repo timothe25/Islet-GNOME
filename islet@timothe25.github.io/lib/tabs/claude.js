@@ -168,11 +168,14 @@ export class ClaudeTab {
             box.translation_y = 10;
             box.ease({opacity: 255, translation_y: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
             this._optionsButton.add_style_pseudo_class('checked');
+            // Room for the menu: the welcome text steps aside.
+            this._welcome.visible = false;
         } else {
             box.ease({opacity: 0, translation_y: 6, duration: 160, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                 onStopped: () => {
                     box.visible = false;
                     box.translation_y = 0;
+                    this._sync();
                 }});
             this._optionsButton.remove_style_pseudo_class('checked');
         }
@@ -262,8 +265,7 @@ export class ClaudeTab {
 
     _sync() {
         const exchanges = this._claude.exchanges;
-        const ready = this._claude.account === 'ready' || this._claude.account === 'unknown' || this._claude.account === 'checking';
-        this._welcome.visible = exchanges.length === 0 || !ready && exchanges.length === 0;
+        this._welcome.visible = exchanges.length === 0 && !this._options?.visible;
         this._scroll.visible = exchanges.length > 0;
         this._folder.child.get_last_child().text = GLib.path_get_basename(this._claude.folder) || '/';
         this._newButton.visible = exchanges.length > 0;

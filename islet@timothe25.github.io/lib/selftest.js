@@ -372,6 +372,13 @@ export async function run(controller, dir) {
             controller.open('capture');
             await wait(700);
             const capture = controller.panel.tab('capture')._eyedropper;
+            {
+                const w = a => `${Math.round(a.allocation.get_width())}`;
+                const hexLabel = capture._formatButtons.hex.child.get_last_child();
+                note(`eyedropper: panel ${w(capture.actor)}, code “${capture._code.child.text}” ${w(capture._code)}/${w(capture._code.child)}, ` +
+                    `hex “${hexLabel.text}” ${w(capture._formatButtons.hex)}/${w(hexLabel)}, text box ${w(capture._code.get_parent())}, ` +
+                    `code opacity ${capture._code.child.opacity} visible ${capture._code.child.visible}`);
+            }
             await clickActor(capture._formatButtons.rgb);
             expect(`format chips work (${controller._settings.get_string('color-format')}, shows ${capture._code.child.text})`,
                 controller._settings.get_string('color-format') === 'rgb' && capture._code.child.text.startsWith('rgb('));
