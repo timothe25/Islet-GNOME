@@ -43,6 +43,18 @@ app.connect('activate', async () => {
     try {
         const window = new Adw.PreferencesWindow({application: app});
         printerr('step: window created');
+        const getSettings = prefs.getSettings.bind(prefs);
+        prefs.getSettings = (...args) => {
+            printerr('step: getSettings');
+            const settings = getSettings(...args);
+            printerr('step: settings ready');
+            return settings;
+        };
+        const add = window.add.bind(window);
+        window.add = page => {
+            printerr(`step: page ${page.title}`);
+            add(page);
+        };
         await prefs.fillPreferencesWindow(window);
         printerr('step: window filled');
         window.present();
