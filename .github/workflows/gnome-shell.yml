@@ -60,3 +60,29 @@ jobs:
         with:
           name: shots-gnome-${{ matrix.gnome }}
           path: shots
+
+  package:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - run: dnf -y -q install gnome-shell glib2 gettext zip python3 >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build the release archives
+        run: ./scripts/pack.sh
+      - name: Install the GitHub archive like a user would
+        run: |
+          gnome-extensions install --force dist/islet@timothe25.github.io.zip
+          DIR="$HOME/.local/share/gnome-shell/extensions/islet@timothe25.github.io"
+          for f in extension.js prefs.js metadata.json stylesheet.css schemas/gschemas.compiled locale/fr/LC_MESSAGES/islet.mo lib/island.js; do
+            test -f "$DIR/$f" || { echo "missing $f"; exit 1; }
+          done
+          (cd dist && sha256sum -c islet@timothe25.github.io.zip.sha256)
+      - name: The extensions.gnome.org archive has no development code
+        run: |
+          unzip -l dist/islet-ego.zip | grep -q selftest && { echo "selftest shipped"; exit 1; } || true
+          unzip -p dist/islet-ego.zip extension.js | grep -q ISLET_SELFTEST && { echo "selftest hook shipped"; exit 1; } || true
+          echo ok
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist

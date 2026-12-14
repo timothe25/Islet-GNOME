@@ -125,6 +125,10 @@ Les réglages s'ouvrent avec la roue dentée de l'île, ou dans l'application **
 - **Activités** : chaque activité s'active une par une.
 - **Claude** : modèle (Opus 5.5, Sonnet 5.5, Haiku 5.5), profondeur des réponses, et ce que Claude peut faire sans demander.
 
+| Général | Apparence |
+|---|---|
+| ![Réglages : général](docs/images/prefs-general.png) | ![Réglages : apparence](docs/images/prefs-appearance.png) |
+
 ## Confidentialité
 
 - **Aucune télémétrie**, aucun compte, rien d'envoyé. Connexions réseau : les pochettes, depuis l'adresse fournie par le lecteur (mises en cache dans `~/.cache/islet`), et Claude quand vous l'utilisez.

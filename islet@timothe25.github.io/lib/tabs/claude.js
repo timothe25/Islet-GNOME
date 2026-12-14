@@ -201,6 +201,7 @@ export class ClaudeTab {
             const question = new St.Label({text: exchange.label ?? exchange.question, style_class: 'islet-question',
                 x_align: Clutter.ActorAlign.END});
             question.clutter_text.line_wrap = true;
+            question.clutter_text.ellipsize = 0; // Pango.EllipsizeMode.NONE: wrap instead
             question.set_style(`background-color: ${this._theme.accentCss};`);
             box.add_child(question);
             const blocks = new St.BoxLayout({...vertical(), style_class: 'islet-answer', x_expand: true});
@@ -219,6 +220,7 @@ export class ClaudeTab {
                 if (!item) {
                     item = new St.Label({style_class: 'islet-answer-text', x_expand: true});
                     item.clutter_text.line_wrap = true;
+                    item.clutter_text.ellipsize = 0;
                     item.clutter_text.use_markup = true;
                     item._source = null;
                     row.blocks.add_child(item);
