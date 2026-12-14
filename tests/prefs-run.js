@@ -80,5 +80,10 @@ app.connect('activate', async () => {
     app.quit();
 });
 printerr('step: running');
-app.run([]);
+// A main loop started from a module's top-level await must be runAsync():
+// with run(), promise continuations inside it would never resume.
+if (app.runAsync)
+    await app.runAsync([]);
+else
+    app.run([]);
 exit(status);
