@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 09:29+0100\n"
+"POT-Creation-Date: 2026-12-14 11:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -106,263 +106,319 @@ msgstr ""
 msgid "Allow “%s”?"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/claude.js:313
+#: islet@timothe25.github.io/lib/claude.js:329
 msgid "Could not start Claude Code."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/claude.js:474
+#: islet@timothe25.github.io/lib/claude.js:490
 msgid "Claude did not answer."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/claude.js:556
+#: islet@timothe25.github.io/lib/claude.js:572
 msgid "Usage limit reached. Try again later."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:460
-#: islet@timothe25.github.io/lib/controller.js:474
+#: islet@timothe25.github.io/lib/controller.js:459
+#: islet@timothe25.github.io/lib/controller.js:473
 msgid "Timer finished"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:470
-#: islet@timothe25.github.io/lib/tabs/timer.js:43
+#: islet@timothe25.github.io/lib/controller.js:469
+#: islet@timothe25.github.io/lib/tabs/timer.js:45
 msgid "+1 min"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:474
+#: islet@timothe25.github.io/lib/controller.js:473
 msgid "Time’s up."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:512
+#: islet@timothe25.github.io/lib/controller.js:511
 msgid "Low battery"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:512
+#: islet@timothe25.github.io/lib/controller.js:511
 #, javascript-format
 msgid "%d %% remaining"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:530
+#: islet@timothe25.github.io/lib/controller.js:529
 msgid "Connected"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:551
+#: islet@timothe25.github.io/lib/controller.js:550
 msgid "Screenshot saved"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:551
+#: islet@timothe25.github.io/lib/controller.js:550
 msgid "Recording saved"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:572
+#: islet@timothe25.github.io/lib/controller.js:571
 msgid "Claude could not finish"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:572
+#: islet@timothe25.github.io/lib/controller.js:571
 msgid "Claude answered"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:595
-#: islet@timothe25.github.io/lib/tabs/claude.js:311
+#: islet@timothe25.github.io/lib/controller.js:594
+#: islet@timothe25.github.io/lib/tabs/claude.js:402
 msgid "Deny"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:596
-#: islet@timothe25.github.io/lib/tabs/claude.js:313
+#: islet@timothe25.github.io/lib/controller.js:595
+#: islet@timothe25.github.io/lib/tabs/claude.js:404
 msgid "Allow"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/controller.js:613
+#: islet@timothe25.github.io/lib/controller.js:612
 msgid "Copied to the clipboard"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/eyedropper.js:36
+#: islet@timothe25.github.io/lib/eyedropper.js:48
+msgid "Copy colour"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/eyedropper.js:62
+msgid "Pick a Colour"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/eyedropper.js:100
+msgid "No colour yet"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/panel.js:28
 msgid "Islet Settings"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:30
+#: islet@timothe25.github.io/lib/tabs/capture.js:33
 #: islet@timothe25.github.io/prefs.js:17
 msgid "Capture"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:37
+#: islet@timothe25.github.io/lib/tabs/capture.js:42
 msgid "Screenshot"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:37
+#: islet@timothe25.github.io/lib/tabs/capture.js:42
 msgid "Screen, window or area"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:38
+#: islet@timothe25.github.io/lib/tabs/capture.js:43
 msgid "Record Screen"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:38
+#: islet@timothe25.github.io/lib/tabs/capture.js:43
 msgid "Screen or area"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:39
-#: islet@timothe25.github.io/prefs.js:105
-msgid "Eyedropper"
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/capture.js:39
-msgid "Copy any colour"
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/capture.js:47
+#: islet@timothe25.github.io/lib/tabs/capture.js:50
 msgid "Last capture"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:50
+#: islet@timothe25.github.io/lib/tabs/capture.js:53
 msgid "Open"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:51
+#: islet@timothe25.github.io/lib/tabs/capture.js:54
 msgid "Show in Folder"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/capture.js:58
+#: islet@timothe25.github.io/lib/tabs/capture.js:60
 msgid "Tip: Print Screen opens the same tools from anywhere."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:54
+#: islet@timothe25.github.io/lib/tabs/claude.js:56
 #: islet@timothe25.github.io/prefs.js:15 islet@timothe25.github.io/prefs.js:191
 #: islet@timothe25.github.io/prefs.js:196
 #: islet@timothe25.github.io/prefs.js:197
 msgid "Claude"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:68
+#: islet@timothe25.github.io/lib/tabs/claude.js:70
 msgid "New Conversation"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:93
+#: islet@timothe25.github.io/lib/tabs/claude.js:100
+msgid "Claude Options"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:102
 msgid "Ask Claude…"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:96
-#: islet@timothe25.github.io/lib/tabs/claude.js:193
+#: islet@timothe25.github.io/lib/tabs/claude.js:105
+#: islet@timothe25.github.io/lib/tabs/claude.js:284
 msgid "Send"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:117
-msgid "Claude’s working folder"
+#: islet@timothe25.github.io/lib/tabs/claude.js:142
+#: islet@timothe25.github.io/prefs.js:199
+msgid "Model"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:143
+msgid "Reasoning"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/prefs.js:205
+msgid "Quick"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/prefs.js:205
+msgid "Balanced"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:143
+#: islet@timothe25.github.io/prefs.js:205
+msgid "Thorough"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/tabs/claude.js:144
+#: islet@timothe25.github.io/prefs.js:207
+msgid "Actions"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:144
+msgid "Ask first"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:144
+msgid "Edit freely"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:196
+#, javascript-format
+msgid "Signed in as %s"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:196
+msgid "Signed in to Claude"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:197
+msgid "Checking…"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:197
+#: islet@timothe25.github.io/lib/tabs/claude.js:237
 msgid "Claude Code is not installed"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:145
-msgid "Install it in a terminal, then come back:"
+#: islet@timothe25.github.io/lib/tabs/claude.js:197
+msgid "Not signed in"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:150
-msgid "Check Again"
+#: islet@timothe25.github.io/lib/tabs/claude.js:198
+msgid "Sign Out"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:155
-msgid "Sign in to Claude"
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/claude.js:156
-msgid "Use your Claude account; no API key needed."
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/claude.js:157
+#: islet@timothe25.github.io/lib/tabs/claude.js:198
+#: islet@timothe25.github.io/lib/tabs/claude.js:248
 msgid "Sign In"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:161
+#: islet@timothe25.github.io/lib/tabs/claude.js:210
+msgid "Claude’s working folder"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:238
+msgid "Install it in a terminal, then come back:"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:241
+msgid "Check Again"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:246
+msgid "Sign in to Claude"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:247
+msgid "Use your Claude account; no API key needed."
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:252
 msgid "Finish signing in in your browser"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:162
-#: islet@timothe25.github.io/lib/tabs/timer.js:45
+#: islet@timothe25.github.io/lib/tabs/claude.js:253
+#: islet@timothe25.github.io/lib/tabs/timer.js:47
 #: islet@timothe25.github.io/prefs.js:64
 msgid "Cancel"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:166
+#: islet@timothe25.github.io/lib/tabs/claude.js:257
 msgid "Ask, or have it done"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:167
+#: islet@timothe25.github.io/lib/tabs/claude.js:258
 msgid ""
 "Claude reads files, searches the web, and edits or runs\n"
 "only after your approval here."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:193
+#: islet@timothe25.github.io/lib/tabs/claude.js:284
 msgid "Stop"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:261
+#: islet@timothe25.github.io/lib/tabs/claude.js:354
 msgid "Stopped"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:264
+#: islet@timothe25.github.io/lib/tabs/claude.js:357
 msgid "Thinking…"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:282
+#: islet@timothe25.github.io/lib/tabs/claude.js:375
 msgid "Retry"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:286
-#: islet@timothe25.github.io/lib/tabs/notes.js:613
+#: islet@timothe25.github.io/lib/tabs/claude.js:379
+#: islet@timothe25.github.io/lib/tabs/notes.js:614
 msgid "Copy"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:312
+#: islet@timothe25.github.io/lib/tabs/claude.js:403
 msgid "Always"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:39
+#: islet@timothe25.github.io/lib/tabs/controls.js:38
 #: islet@timothe25.github.io/prefs.js:185
 msgid "Volume"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:47
+#: islet@timothe25.github.io/lib/tabs/controls.js:46
 msgid "Mute"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:89
+#: islet@timothe25.github.io/lib/tabs/controls.js:88
 msgid "Muted"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:103
+#: islet@timothe25.github.io/lib/tabs/controls.js:102
 #: islet@timothe25.github.io/prefs.js:186
 msgid "Brightness"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:163
+#: islet@timothe25.github.io/lib/tabs/controls.js:162
 msgid "Keyboard Brightness"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:226
+#: islet@timothe25.github.io/lib/tabs/controls.js:225
 #: islet@timothe25.github.io/prefs.js:14
 msgid "Controls"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:242
+#: islet@timothe25.github.io/lib/tabs/controls.js:240
 msgid "Dark Style"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:244
+#: islet@timothe25.github.io/lib/tabs/controls.js:242
 msgid "Night Light"
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/controls.js:254
-msgid "Copy colour"
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/controls.js:273
-msgid "Pick a Colour"
-msgstr ""
-
-#: islet@timothe25.github.io/lib/tabs/controls.js:310
-msgid "No colour yet"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/tabs/home.js:31
@@ -399,36 +455,52 @@ msgid "Unknown title"
 msgstr ""
 
 #: islet@timothe25.github.io/lib/tabs/home.js:104
-#: islet@timothe25.github.io/lib/tabs/timer.js:44
-#: islet@timothe25.github.io/lib/tabs/timer.js:63
+#: islet@timothe25.github.io/lib/tabs/timer.js:46
+#: islet@timothe25.github.io/lib/tabs/timer.js:65
 msgid "Pause"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:154
+#: islet@timothe25.github.io/lib/tabs/home.js:179
+msgid "Back to today"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/home.js:182
+msgid "Previous week"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/home.js:183
+msgid "Next week"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/home.js:184
 msgid "Open GNOME calendar"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:177
+#: islet@timothe25.github.io/lib/tabs/home.js:251
 msgid "%A %e %B"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:204
+#: islet@timothe25.github.io/lib/tabs/home.js:293
 msgid "No calendar. Add an account in Settings › Online Accounts."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:208
+#: islet@timothe25.github.io/lib/tabs/home.js:297
 msgid "Nothing else today"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:217
+#: islet@timothe25.github.io/lib/tabs/home.js:297
+msgid "No events"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/tabs/home.js:306
 msgid "Event"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:219
+#: islet@timothe25.github.io/lib/tabs/home.js:308
 msgid "All day"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/home.js:236
+#: islet@timothe25.github.io/lib/tabs/home.js:326
 #: islet@timothe25.github.io/prefs.js:11
 msgid "Home"
 msgstr ""
@@ -461,57 +533,57 @@ msgstr ""
 msgid "Eraser"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:307
+#: islet@timothe25.github.io/lib/tabs/notes.js:308
 msgid "Title"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:309
+#: islet@timothe25.github.io/lib/tabs/notes.js:310
 msgid "Write here… “- ” starts a list, “[] ” a checklist."
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:451
+#: islet@timothe25.github.io/lib/tabs/notes.js:452
 #: islet@timothe25.github.io/prefs.js:13
 msgid "Notes"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:462
+#: islet@timothe25.github.io/lib/tabs/notes.js:463
 msgid "Note"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:463
-#: islet@timothe25.github.io/lib/tabs/notes.js:568
+#: islet@timothe25.github.io/lib/tabs/notes.js:464
+#: islet@timothe25.github.io/lib/tabs/notes.js:569
 msgid "Sketch"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:506
+#: islet@timothe25.github.io/lib/tabs/notes.js:507
 msgid "No notes yet"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:569
+#: islet@timothe25.github.io/lib/tabs/notes.js:570
 msgid "New note"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:579
+#: islet@timothe25.github.io/lib/tabs/notes.js:580
 msgid "Colour"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:596
+#: islet@timothe25.github.io/lib/tabs/notes.js:597
 msgid "Width"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:606
+#: islet@timothe25.github.io/lib/tabs/notes.js:607
 msgid "Undo"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:607
+#: islet@timothe25.github.io/lib/tabs/notes.js:608
 msgid "Redo"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:614
+#: islet@timothe25.github.io/lib/tabs/notes.js:615
 msgid "Delete"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:617
+#: islet@timothe25.github.io/lib/tabs/notes.js:618
 msgid "Undo Delete"
 msgstr ""
 
@@ -541,24 +613,28 @@ msgstr ""
 msgid "Timer"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/tabs/timer.js:36
+#: islet@timothe25.github.io/lib/tabs/timer.js:37
 #, javascript-format
 msgid "%d min"
 msgid_plural "%d min"
 msgstr[0] ""
 msgstr[1] ""
 
-#: islet@timothe25.github.io/lib/tabs/timer.js:63
+#: islet@timothe25.github.io/lib/tabs/timer.js:65
 msgid "Resume"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/widgets.js:285
+#: islet@timothe25.github.io/lib/widgets.js:321
 msgid "now"
 msgstr ""
 
-#: islet@timothe25.github.io/lib/widgets.js:287
+#: islet@timothe25.github.io/lib/widgets.js:323
 #, javascript-format
 msgid "%d min ago"
+msgstr ""
+
+#: islet@timothe25.github.io/lib/widgets.js:378
+msgid "Copied"
 msgstr ""
 
 #: islet@timothe25.github.io/prefs.js:47
@@ -607,6 +683,10 @@ msgstr ""
 
 #: islet@timothe25.github.io/prefs.js:104
 msgid "New quick note"
+msgstr ""
+
+#: islet@timothe25.github.io/prefs.js:105
+msgid "Eyedropper"
 msgstr ""
 
 #: islet@timothe25.github.io/prefs.js:106
@@ -806,10 +886,6 @@ msgstr ""
 msgid "Islet uses Claude Code and your Claude account. Nothing is stored: conversations stay in memory."
 msgstr ""
 
-#: islet@timothe25.github.io/prefs.js:199
-msgid "Model"
-msgstr ""
-
 #: islet@timothe25.github.io/prefs.js:200
 msgid "Opus 5.5 — most capable"
 msgstr ""
@@ -824,22 +900,6 @@ msgstr ""
 
 #: islet@timothe25.github.io/prefs.js:204
 msgid "Answers"
-msgstr ""
-
-#: islet@timothe25.github.io/prefs.js:205
-msgid "Quick"
-msgstr ""
-
-#: islet@timothe25.github.io/prefs.js:205
-msgid "Balanced"
-msgstr ""
-
-#: islet@timothe25.github.io/prefs.js:205
-msgid "Thorough"
-msgstr ""
-
-#: islet@timothe25.github.io/prefs.js:207
-msgid "Actions"
 msgstr ""
 
 #: islet@timothe25.github.io/prefs.js:207

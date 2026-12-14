@@ -385,17 +385,33 @@
   font-feature-settings: "tnum";
 }
 
-.islet-today .islet-day-number {
+.islet-day-circle {
+  transition-duration: 160ms;
+}
+
+.islet-day-circle:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.islet-today.islet-day-selected .islet-day-number {
   color: #fff;
 }
 
-.islet-today .islet-day-name {
-  color: #fff;
-  font-weight: bold;
+.islet-light .islet-day-circle:hover {
+  background-color: rgba(0, 0, 0, 0.07);
 }
 
-.islet-light .islet-today .islet-day-name {
-  color: #16161a;
+.islet-agenda-header {
+  spacing: 0;
+}
+
+.islet-agenda-date-button {
+  border-radius: 99px;
+  padding: 2px 6px 2px 0;
+}
+
+.islet-agenda-date-button:hover .islet-agenda-date {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .islet-day-dot {
@@ -943,4 +959,152 @@
 .islet-light .islet-chip.islet-allow {
   background-color: #d97757;
   color: #fff;
+}
+
+/* Copy confirmed */
+.islet-copied,
+.islet-light .islet-copied {
+  background-color: rgba(87, 227, 137, 0.22) !important;
+  color: #57e389;
+}
+
+.islet-copied StIcon,
+.islet-copied StLabel {
+  color: #57e389;
+}
+
+.islet-light .islet-copied StIcon,
+.islet-light .islet-copied StLabel {
+  color: #1f8a4c;
+}
+
+/* Eyedropper panel */
+.islet-eyedropper-top {
+  spacing: 12px;
+}
+
+.islet-swatch-large {
+  transition-duration: 160ms;
+}
+
+.islet-swatch-large:hover {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.islet-swatch-icon {
+  color: #fff;
+  icon-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.islet-color-code-button {
+  border-radius: 8px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  transition-duration: 150ms;
+}
+
+.islet-color-code-button:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.islet-light .islet-color-code-button:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.islet-history {
+  spacing: 8px;
+  padding: 2px;
+}
+
+/* Capture */
+.islet-capture {
+  spacing: 0;
+}
+
+.islet-capture-left {
+  spacing: 8px;
+}
+
+.islet-big-button {
+  padding: 12px 14px;
+}
+
+.islet-big-button-box {
+  spacing: 12px;
+}
+
+.islet-big-button-icon {
+  padding-bottom: 0;
+}
+
+.islet-recent {
+  padding: 6px 6px 6px 8px;
+}
+
+/* Claude options */
+.islet-model-chip {
+  padding: 6px 11px;
+}
+
+.islet-model-chip .islet-button-box StIcon {
+  color: #d97757;
+}
+
+.islet-claude-options {
+  border-radius: 16px;
+  padding: 8px 10px;
+  spacing: 6px;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.islet-light .islet-claude-options {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.islet-option-row {
+  spacing: 10px;
+}
+
+.islet-option-title {
+  font-weight: bold;
+  font-size: 0.9em;
+  min-width: 90px;
+}
+
+.islet-option-chips {
+  padding: 2px;
+}
+
+.islet-option {
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.75);
+  transition-duration: 150ms;
+}
+
+.islet-option:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.islet-option:checked {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #111;
+}
+
+.islet-light .islet-option {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.islet-light .islet-option:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.islet-light .islet-option:checked {
+  background-color: #16161a;
+  color: #fff;
+}
+
+.islet-account-row {
+  padding-top: 4px;
 }

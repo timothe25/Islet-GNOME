@@ -255,6 +255,7 @@ export class ClaudeService extends EventEmitter {
             return;
         try {
             const json = JSON.parse(result.stdout);
+            this.email = json.email ?? json.account?.email ?? json.user?.email ?? json.emailAddress ?? null;
             this._setAccount(json.loggedIn ? 'ready' : 'signed-out');
         } catch {
             this._setAccount(result.status === 0 ? 'ready' : 'signed-out');
@@ -282,6 +283,21 @@ export class ClaudeService extends EventEmitter {
             this.account = 'unknown';
             this.checkAccount();
         });
+    }
+
+    /** Signs out of Claude Code (the same account the terminal uses). */
+    async signOut() {
+        const tool = findClaude();
+        if (!tool)
+            return;
+        this.clear();
+        this._setAccount('checking');
+        await runOnce(tool, ['auth', 'logout'], GLib.get_tmp_dir());
+        if (this._cancellable.is_cancelled())
+            return;
+        this.email = null;
+        this.account = 'unknown';
+        await this.checkAccount();
     }
 
     cancelSignIn() {

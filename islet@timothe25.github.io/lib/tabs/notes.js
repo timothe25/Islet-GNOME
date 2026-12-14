@@ -10,7 +10,7 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {noteTitle} from '../notesStore.js';
-import {icon, iconButton, label, relativeTime, textButton, vertical} from '../widgets.js';
+import {flashCopied, icon, iconButton, label, relativeTime, textButton, vertical} from '../widgets.js';
 
 const COLORS = [
     [20, 20, 22], [230, 45, 66], [237, 91, 0], [245, 194, 17], [58, 148, 74], [53, 132, 228], [145, 65, 172],
@@ -611,7 +611,7 @@ export class NotesTab {
             this._toolbar.add_child(new St.Widget({x_expand: true}));
         }
         if (note) {
-            this._toolbar.add_child(iconButton('edit-copy-symbolic', _('Copy'), () => this._copy(), 'islet-tool', 14));
+            this._toolbar.add_child(iconButton('edit-copy-symbolic', _('Copy'), b => this._copy(b), 'islet-tool', 14));
             this._toolbar.add_child(iconButton('user-trash-symbolic', _('Delete'), () => this._delete(), 'islet-tool', 14));
         }
         if (this._undo) {
@@ -646,27 +646,45 @@ export class NotesTab {
         }
     }
 
-    _copy() {
+    _copy(button = null) {
         const note = this._note;
         if (!note)
             return;
         const clipboard = St.Clipboard.get_default();
         if (note.kind === 'text') {
             clipboard.set_text(St.ClipboardType.CLIPBOARD, note.text);
+            flashCopied(button);
             return;
         }
-        // The sketch as a PNG on white.
+        // The sketch as a PNG on white: the whole drawing, whatever its extent.
         try {
-            const width = 1200;
-            const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, Math.round(width * 0.5));
+            const width = 1600;
+            // Coordinates are fractions of the canvas width (x and y alike).
+            const canvas = this._canvas.allocation;
+            const pageRatio = canvas.get_width() > 0 ? canvas.get_height() / canvas.get_width() : 0.5;
+            let bottom = 0, right = 0;
+            for (const stroke of note.strokes) {
+                const reach = stroke.width * (stroke.tool === 'highlighter' ? 2 : 1) + 0.01;
+                for (const [x, y] of stroke.points) {
+                    bottom = Math.max(bottom, y + reach);
+                    right = Math.max(right, x + reach);
+                }
+            }
+            const scaleX = Math.max(1, right);
+            const height = Math.round(width / scaleX * Math.max(pageRatio, bottom));
+            const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, Math.max(1, height));
             const cr = new Cairo.Context(surface);
-            drawStrokes(cr, note.strokes, width, [1, 1, 1, 1]);
+            cr.setSourceRGBA(1, 1, 1, 1);
+            cr.paint();
+            drawStrokes(cr, note.strokes, width / scaleX);
             cr.$dispose();
             const [path] = [GLib.build_filenamev([GLib.get_tmp_dir(), `islet-sketch-${GLib.get_monotonic_time()}.png`])];
             surface.writeToPNG(path);
             const [, bytes] = GLib.file_get_contents(path);
             GLib.unlink(path);
             clipboard.set_content(St.ClipboardType.CLIPBOARD, 'image/png', new GLib.Bytes(bytes));
+            flashCopied(button);
+            this.lastCopy = {width, height};
         } catch (e) {
             console.warn(`Islet: sketch copy failed: ${e.message}`);
         }

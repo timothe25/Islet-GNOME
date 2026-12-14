@@ -106,6 +106,11 @@
 
     <!-- State -->
     <key name="color-history" type="as"><default>[]</default><summary>Recently picked colours</summary></key>
+    <key name="color-format" type="s">
+      <choices><choice value="hex"/><choice value="rgb"/><choice value="hsl"/></choices>
+      <default>'hex'</default>
+      <summary>Colour code format</summary>
+    </key>
     <key name="timer-total" type="i"><default>0</default><summary>Timer length in seconds</summary></key>
     <key name="timer-end" type="x"><default>0</default><summary>Running timer's end (microseconds since the epoch)</summary></key>
     <key name="timer-paused" type="i"><default>0</default><summary>Paused timer's remaining seconds</summary></key>

@@ -144,17 +144,50 @@ class Player {
     }
 }
 
+const DAY_MS = 24 * 3600 * 1000;
+
+function startOfDay(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+}
+
+function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function addDays(date, n) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + n);
+    return d;
+}
+
+function glibDate(date) {
+    return GLib.DateTime.new_local(date.getFullYear(), date.getMonth() + 1, date.getDate(), 12, 0, 0);
+}
+
+/** A week of GNOME's calendar: arrows change the week, a day shows its events. */
 class Agenda {
     constructor(theme) {
         this._theme = theme;
+        this._selected = startOfDay(new Date());
+        this._requested = false;
         this.actor = new St.BoxLayout({style_class: 'islet-agenda', ...vertical(), x_expand: true, y_expand: true});
-        const header = new St.BoxLayout({x_expand: true});
-        this._date = label('', 'islet-agenda-date', {x_expand: true});
+
+        const header = new St.BoxLayout({x_expand: true, style_class: 'islet-agenda-header'});
+        this._date = new St.Button({style_class: 'islet-agenda-date-button', x_expand: true, x_align: Clutter.ActorAlign.START,
+            child: label('', 'islet-agenda-date'), accessible_name: _('Back to today'), can_focus: true});
+        this._date.connect('clicked', () => this.select(new Date()));
         header.add_child(this._date);
-        header.add_child(iconButton('x-office-calendar-symbolic', _('Open GNOME calendar'), () => this.openCalendar?.()));
+        header.add_child(iconButton('go-previous-symbolic', _('Previous week'), () => this.select(addDays(this._selected, -7), -1), 'islet-tool', 14));
+        header.add_child(iconButton('go-next-symbolic', _('Next week'), () => this.select(addDays(this._selected, 7), 1), 'islet-tool', 14));
+        header.add_child(iconButton('x-office-calendar-symbolic', _('Open GNOME calendar'), () => this.openCalendar?.(), 'islet-tool', 14));
         this.actor.add_child(header);
+
+        this._weekClip = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, clip_to_allocation: true});
         this._week = new St.BoxLayout({style_class: 'islet-week', x_expand: true});
-        this.actor.add_child(this._week);
+        this._weekClip.add_child(this._week);
+        this.actor.add_child(this._weekClip);
         this._events = new St.BoxLayout({style_class: 'islet-events', ...vertical(), x_expand: true, y_expand: true});
         this.actor.add_child(this._events);
 
@@ -164,61 +197,107 @@ class Agenda {
         this.sync();
     }
 
-    _weekStart() {
-        const now = GLib.DateTime.new_now_local();
+    _weekStart(date) {
         const first = Shell.util_get_week_start(); // 0 = Sunday, as GNOME's calendar
-        const dow = now.get_day_of_week() % 7;
-        const diff = (dow - first + 7) % 7;
-        return now.add_days(-diff);
+        const diff = (date.getDay() - first + 7) % 7;
+        return startOfDay(addDays(date, -diff));
+    }
+
+    /**
+     * Shows a day (and its week). Weeks outside what GNOME's calendar loaded are
+     * asked for; GNOME's own range comes back when the island closes.
+     *
+     * @param {Date} date - the day
+     * @param {number} slide - -1 / 1 to slide the week in from a side
+     */
+    select(date, slide = 0) {
+        const before = this._weekStart(this._selected).getTime();
+        this._selected = startOfDay(date);
+        const start = this._weekStart(this._selected);
+        if (start.getTime() !== before && this._source?.requestRange) {
+            const today = this._weekStart(new Date()).getTime();
+            if (start.getTime() !== today || this._requested) {
+                this._source.requestRange(start, addDays(start, 7));
+                this._requested = true;
+            }
+        }
+        this.sync();
+        if (slide && St.Settings.get().enable_animations) {
+            this._week.translation_x = slide * 40;
+            this._week.opacity = 0;
+            this._week.ease({translation_x: 0, opacity: 255, duration: 320, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+        }
+        this._events.opacity = 0;
+        this._events.ease({opacity: 255, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+    }
+
+    /** Back to today, and GNOME's calendar gets its own range back. */
+    reset() {
+        const changed = !sameDay(this._selected, new Date());
+        this._selected = startOfDay(new Date());
+        if (this._requested) {
+            this._requested = false;
+            Main.panel.statusArea.dateMenu?._calendar?._rebuildCalendar?.();
+        }
+        if (changed)
+            this.sync();
     }
 
     sync() {
-        const now = GLib.DateTime.new_now_local();
-        this._date.text = now.format(_('%A %e %B')).replace(/\s+/g, ' ').trim();
+        const now = new Date();
+        const today = startOfDay(now);
+        const selected = this._selected;
+        const isToday = sameDay(selected, today);
+        this._date.child.text = glibDate(selected).format(_('%A %e %B')).replace(/\s+/g, ' ').trim();
+        this._date.reactive = !isToday;
+
         this._week.destroy_all_children();
-        const start = this._weekStart();
+        const start = this._weekStart(selected);
         for (let i = 0; i < 7; i++) {
-            const day = start.add_days(i);
-            const today = day.get_day_of_year() === now.get_day_of_year() && day.get_year() === now.get_year();
-            const cell = new St.BoxLayout({...vertical(), style_class: `islet-day${today ? ' islet-today' : ''}`, x_expand: true});
-            cell.add_child(new St.Label({text: day.format('%a').slice(0, 2), style_class: 'islet-day-name', x_align: Clutter.ActorAlign.CENTER}));
-            // A fixed circle with the number centred in it, for every day: today's is filled.
-            const circle = new St.Bin({
-                style_class: 'islet-day-circle',
+            const day = addDays(start, i);
+            const isDayToday = sameDay(day, today);
+            const isSelected = sameDay(day, selected);
+            const cell = new St.BoxLayout({...vertical(), x_expand: true});
+            cell.add_child(new St.Label({text: glibDate(day).format('%a').slice(0, 2), style_class: 'islet-day-name',
+                x_align: Clutter.ActorAlign.CENTER}));
+            // A fixed circle with the number centred in it.
+            const circle = new St.Button({
+                style_class: `islet-day-circle${isSelected ? ' islet-day-selected' : ''}${isDayToday ? ' islet-today' : ''}`,
                 x_align: Clutter.ActorAlign.CENTER,
-                child: new St.Label({
-                    text: String(day.get_day_of_month()),
-                    style_class: 'islet-day-number',
-                    x_align: Clutter.ActorAlign.CENTER,
-                    y_align: Clutter.ActorAlign.CENTER,
-                }),
+                can_focus: true,
+                accessible_name: glibDate(day).format('%A %e %B'),
+                child: new St.Label({text: String(day.getDate()), style_class: 'islet-day-number',
+                    x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER}),
             });
-            if (today)
-                circle.set_style(`background-color: ${this._theme.accentCss};`);
+            const accent = this._theme.accentCss;
+            if (isSelected && isDayToday)
+                circle.set_style(`background-color: ${accent};`);
+            else if (isSelected)
+                circle.set_style(`box-shadow: inset 0 0 0 2px ${accent};`);
+            else if (isDayToday)
+                circle.child.set_style(`color: ${accent};`);
+            circle.connect('clicked', () => this.select(day));
             cell.add_child(circle);
-            const jsDay = new Date(day.get_year(), day.get_month() - 1, day.get_day_of_month());
             const dot = new St.Widget({style_class: 'islet-day-dot', x_align: Clutter.ActorAlign.CENTER});
-            dot.opacity = this._source?.hasEvents?.(jsDay) ? 255 : 0;
+            dot.opacity = this._source?.hasEvents?.(day) ? 255 : 0;
             cell.add_child(dot);
             this._week.add_child(cell);
         }
 
         this._events.destroy_all_children();
-        const begin = new Date();
-        begin.setHours(0, 0, 0, 0);
-        const end = new Date(begin);
-        end.setDate(end.getDate() + 1);
+        const begin = startOfDay(selected);
+        const end = new Date(begin.getTime() + DAY_MS);
         const events = this._source?.getEvents?.(begin, end) ?? [];
-        const upcoming = events.filter(e => e.end > new Date()).slice(0, 3);
+        const shown = (isToday ? events.filter(e => e.end > now) : events).slice(0, 3);
         if (!this._source?.hasCalendars && !events.length) {
             this._events.add_child(label(_('No calendar. Add an account in Settings › Online Accounts.'), 'islet-secondary islet-wrap'));
             return;
         }
-        if (!upcoming.length) {
-            this._events.add_child(label(_('Nothing else today'), 'islet-secondary'));
+        if (!shown.length) {
+            this._events.add_child(label(isToday ? _('Nothing else today') : _('No events'), 'islet-secondary'));
             return;
         }
-        for (const event of upcoming) {
+        for (const event of shown) {
             const row = new St.BoxLayout({style_class: 'islet-event', x_expand: true});
             const bar = new St.Widget({style_class: 'islet-event-bar'});
             bar.set_style(`background-color: ${this._theme.accentCss};`);
@@ -235,6 +314,7 @@ class Agenda {
     }
 
     destroy() {
+        this.reset();
         this._source?.disconnectObject(this);
         this._theme.disconnectObject(this);
     }
@@ -266,6 +346,7 @@ export class HomeTab {
 
     onIslandClosed() {
         this._player.stopTicking();
+        this._agenda.reset();
     }
 
     destroy() {

@@ -13,6 +13,7 @@ import {InjectionManager, gettext as _} from 'resource:///org/gnome/shell/extens
 
 import {ClaudeService} from './claude.js';
 import {hex, pickColor} from './colorPicker.js';
+import {formatColor} from './eyedropper.js';
 import {Island, State} from './island.js';
 import {MediaService} from './media.js';
 import {NotesStore} from './notesStore.js';
@@ -81,16 +82,14 @@ export class Controller {
         notifications.onActivate = () => this.island.close();
         this.panel.addTab(notifications);
         this.panel.addTab(new NotesTab({store: this.notes}));
-        const controls = new ControlsTab({settings: this._settings, pickColor: () => this.pickColor()});
-        controls.onCopied = (rgb, text) => this._colorBanner(rgb, text);
-        this.panel.addTab(controls);
-        const claudeTab = new ClaudeTab({claude: this.claude, theme: this.theme,
+        this.panel.addTab(new ControlsTab({settings: this._settings, pickColor: () => this.pickColor()}));
+        const claudeTab = new ClaudeTab({claude: this.claude, theme: this.theme, settings: this._settings,
             reopen: () => this.open('claude')});
         claudeTab.onBeforePortal = () => this.island.close();
         this.panel.addTab(claudeTab);
         this.panel.addTab(new TimerTab({timer: this.timer, theme: this.theme}));
         this.panel.addTab(new CaptureTab({close: () => this.island.close(), pickColor: () => this.pickColor(),
-            screenshots: this.screenshots}));
+            screenshots: this.screenshots, settings: this._settings}));
         this.panel.connect('settings', () => {
             this.island.close();
             this._extension.openPreferences();
@@ -630,8 +629,7 @@ export class Controller {
                 return;
             const history = this._settings.get_strv('color-history').filter(h => h !== hex(rgb));
             this._settings.set_strv('color-history', [hex(rgb), ...history].slice(0, 12));
-            const controls = this.panel.tab('controls');
-            const text = controls.formatted(rgb);
+            const text = formatColor(rgb, this._settings.get_string('color-format'));
             St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, text);
             if (wasOpen)
                 this.open(tab);

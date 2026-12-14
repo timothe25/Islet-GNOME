@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Controls: sound, screen and keyboard brightness, quick toggles, eyedropper.
 
-import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -9,7 +8,7 @@ import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {hex, hslString, rgbString} from '../colorPicker.js';
+import {EyedropperPanel} from '../eyedropper.js';
 import {icon, label, textButton, vertical} from '../widgets.js';
 
 const PowerScreenIface = `<node><interface name="org.gnome.SettingsDaemon.Power.Screen">
@@ -226,7 +225,6 @@ export class ControlsTab {
         this.title = _('Controls');
         this.icon = 'islet:sliders';
         this._settings = settings;
-        this._format = 'hex';
 
         this.actor = new St.BoxLayout({style_class: 'islet-controls', x_expand: true, y_expand: true});
 
@@ -248,79 +246,8 @@ export class ControlsTab {
 
         this.actor.add_child(new St.Widget({style_class: 'islet-separator'}));
 
-        // Eyedropper.
-        const right = new St.BoxLayout({...vertical(), style_class: 'islet-eyedropper', y_expand: true});
-        const pickRow = new St.BoxLayout({x_expand: true});
-        this._swatch = new St.Button({style_class: 'islet-swatch-large', accessible_name: _('Copy colour')});
-        this._swatch.connect('clicked', () => this._copy(this._colors[0]));
-        pickRow.add_child(this._swatch);
-        const pickText = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-        this._code = label('', 'islet-color-code');
-        pickText.add_child(this._code);
-        const formats = new St.BoxLayout({style_class: 'islet-formats'});
-        this._formatButtons = {};
-        for (const [id, name] of [['hex', 'HEX'], ['rgb', 'RGB'], ['hsl', 'HSL']]) {
-            const b = textButton(name, () => {
-                this._format = id;
-                this._sync();
-            }, 'islet-format');
-            this._formatButtons[id] = b;
-            formats.add_child(b);
-        }
-        pickText.add_child(formats);
-        pickRow.add_child(pickText);
-        right.add_child(pickRow);
-        const pick = textButton(_('Pick a Colour'), () => pickColor(), 'islet-button islet-accent-button', 'color-select-symbolic');
-        pick.x_expand = true;
-        right.add_child(pick);
-        this._history = new St.BoxLayout({style_class: 'islet-history'});
-        right.add_child(this._history);
-        this.actor.add_child(right);
-
-        settings.connectObject('changed::color-history', () => this._sync(), this);
-        this._sync();
-    }
-
-    get _colors() {
-        return this._settings.get_strv('color-history')
-            .map(h => h.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i))
-            .filter(Boolean)
-            .map(m => [1, 2, 3].map(i => parseInt(m[i], 16)));
-    }
-
-    formatted(rgb) {
-        if (this._format === 'rgb')
-            return rgbString(rgb);
-        if (this._format === 'hsl')
-            return hslString(rgb);
-        return hex(rgb);
-    }
-
-    _copy(rgb) {
-        if (!rgb)
-            return;
-        St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, this.formatted(rgb));
-        this.onCopied?.(rgb, this.formatted(rgb));
-    }
-
-    _sync() {
-        const colors = this._colors;
-        const first = colors[0];
-        this._swatch.set_style(first ? `background-color: ${hex(first)};` : null);
-        this._code.text = first ? this.formatted(first) : _('No colour yet');
-        for (const [id, b] of Object.entries(this._formatButtons)) {
-            if (id === this._format)
-                b.add_style_pseudo_class('checked');
-            else
-                b.remove_style_pseudo_class('checked');
-        }
-        this._history.destroy_all_children();
-        for (const rgb of colors.slice(1, 8)) {
-            const b = new St.Button({style_class: 'islet-swatch', accessible_name: hex(rgb)});
-            b.set_style(`background-color: ${hex(rgb)};`);
-            b.connect('clicked', () => this._copy(rgb));
-            this._history.add_child(b);
-        }
+        this._eyedropper = new EyedropperPanel({settings, pickColor});
+        this.actor.add_child(this._eyedropper.actor);
     }
 
     onShow() {
@@ -330,7 +257,6 @@ export class ControlsTab {
     }
 
     destroy() {
-        this._settings.disconnectObject(this);
         this._volume.destroy();
         this._brightness.destroy();
         this._keyboard.destroy();

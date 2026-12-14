@@ -7,7 +7,8 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {icon, iconButton, label, markdownToMarkup, openUri, textButton, vertical} from '../widgets.js';
+import {Models} from '../claude.js';
+import {copyText, icon, iconButton, label, markdownToMarkup, openUri, textButton, vertical} from '../widgets.js';
 
 const INSTALL_COMMAND = 'curl -fsSL https://claude.ai/install.sh | bash';
 
@@ -49,7 +50,8 @@ function chooseFolder(title) {
 }
 
 export class ClaudeTab {
-    constructor({claude, theme, reopen}) {
+    constructor({claude, theme, reopen, settings}) {
+        this._settings = settings;
         this.id = 'claude';
         this.title = _('Claude');
         this.icon = 'islet:claude';
@@ -88,8 +90,15 @@ export class ClaudeTab {
         this._permission = new St.BoxLayout({...vertical(), style_class: 'islet-permission', x_expand: true, visible: false});
         this.actor.add_child(this._permission);
 
+        // Options: model, reasoning, actions, account.
+        this._options = this._buildOptions();
+        this.actor.add_child(this._options);
+
         // Input.
         const input = new St.BoxLayout({style_class: 'islet-chat-input', x_expand: true});
+        this._optionsButton = textButton('', () => this._toggleOptions(), 'islet-chip islet-model-chip', 'islet:claude');
+        this._optionsButton.accessible_name = _('Claude Options');
+        input.add_child(this._optionsButton);
         this._entry = new St.Entry({style_class: 'islet-entry', hint_text: _('Ask Claude…'), x_expand: true, can_focus: true});
         this._entry.clutter_text.connect('activate', () => this._send());
         input.add_child(this._entry);
@@ -98,12 +107,96 @@ export class ClaudeTab {
         this._input = input;
         this.actor.add_child(input);
 
-        claude.connectObject('changed', () => this._sync(), 'account', () => this._syncAccount(),
+        settings.connectObject('changed', (_s, key) => {
+            if (key.startsWith('claude-'))
+                this._syncOptions();
+        }, this);
+        claude.connectObject('changed', () => this._sync(), 'account', () => {
+            this._syncAccount();
+            this._syncOptions();
+        },
             'permission', () => this._syncPermission(), this);
         theme.connectObject('changed', () => this._restyle(), this);
         this._syncAccount();
         this._sync();
         this._restyle();
+        this._syncOptions();
+    }
+
+    _buildOptions() {
+        const box = new St.BoxLayout({...vertical(), style_class: 'islet-claude-options', x_expand: true, visible: false});
+        const row = (title, key, choices) => {
+            const line = new St.BoxLayout({style_class: 'islet-option-row', x_expand: true});
+            line.add_child(label(title, 'islet-option-title', {y_align: Clutter.ActorAlign.CENTER}));
+            const chips = new St.BoxLayout({style_class: 'islet-segment islet-option-chips', x_expand: true, x_align: Clutter.ActorAlign.END});
+            for (const [id, name] of choices) {
+                const chip = textButton(name, () => this._settings.set_string(key, id), 'islet-option');
+                chip._option = [key, id];
+                chips.add_child(chip);
+            }
+            line.add_child(chips);
+            box.add_child(line);
+            return chips;
+        };
+        this._chipRows = [
+            row(_('Model'), 'claude-model', Models.map(([id, name]) => [id, name.replace(' 5.5', '')])),
+            row(_('Reasoning'), 'claude-effort', [['low', _('Quick')], ['medium', _('Balanced')], ['high', _('Thorough')]]),
+            row(_('Actions'), 'claude-autonomy', [['ask', _('Ask first')], ['accept-edits', _('Edit freely')]]),
+        ];
+        const account = new St.BoxLayout({style_class: 'islet-option-row islet-account-row', x_expand: true});
+        this._accountText = label('', 'islet-secondary', {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        account.add_child(this._accountText);
+        this._accountButton = textButton('', () => {
+            if (this._claude.account === 'ready')
+                this._claude.signOut();
+            else
+                this._claude.signIn();
+        }, 'islet-chip');
+        account.add_child(this._accountButton);
+        box.add_child(account);
+        return box;
+    }
+
+    _toggleOptions(show = !this._options.visible) {
+        const box = this._options;
+        box.remove_all_transitions();
+        if (show) {
+            if (this._claude.account === 'unknown')
+                this._claude.checkAccount();
+            box.visible = true;
+            box.opacity = 0;
+            box.translation_y = 10;
+            box.ease({opacity: 255, translation_y: 0, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+            this._optionsButton.add_style_pseudo_class('checked');
+        } else {
+            box.ease({opacity: 0, translation_y: 6, duration: 160, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onStopped: () => {
+                    box.visible = false;
+                    box.translation_y = 0;
+                }});
+            this._optionsButton.remove_style_pseudo_class('checked');
+        }
+    }
+
+    _syncOptions() {
+        for (const chips of this._chipRows ?? []) {
+            for (let chip = chips.get_first_child(); chip; chip = chip.get_next_sibling()) {
+                const [key, id] = chip._option;
+                if (this._settings.get_string(key) === id)
+                    chip.add_style_pseudo_class('checked');
+                else
+                    chip.remove_style_pseudo_class('checked');
+            }
+        }
+        const model = Models.find(([id]) => id === this._settings.get_string('claude-model'))?.[1] ?? 'Claude';
+        this._optionsButton.child.get_last_child().text = model.replace(' 5.5', '');
+        const state = this._claude.account;
+        const ready = state === 'ready';
+        this._accountText.text = ready
+            ? (this._claude.email ? _('Signed in as %s').format(this._claude.email) : _('Signed in to Claude'))
+            : state === 'checking' ? _('Checking…') : state === 'missing' ? _('Claude Code is not installed') : _('Not signed in');
+        this._accountButton.child.get_last_child().text = ready ? _('Sign Out') : _('Sign In');
+        this._accountButton.visible = state !== 'missing' && state !== 'checking' && state !== 'signing-in';
     }
 
     _restyle() {
@@ -143,9 +236,7 @@ export class ClaudeTab {
             add(icon('islet:claude', 32, 'islet-empty-icon'));
             add(label(_('Claude Code is not installed'), 'islet-empty-title'));
             add(label(_('Install it in a terminal, then come back:'), 'islet-secondary'));
-            const command = textButton(INSTALL_COMMAND, () => {
-                St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, INSTALL_COMMAND);
-            }, 'islet-code-chip', 'edit-copy-symbolic');
+            const command = textButton(INSTALL_COMMAND, b => copyText(INSTALL_COMMAND, b), 'islet-code-chip', 'edit-copy-symbolic');
             add(command);
             add(textButton(_('Check Again'), () => this._claude.checkAccount(), 'islet-chip'));
             break;
@@ -285,9 +376,7 @@ export class ClaudeTab {
             if (!exchange.failed && exchange === this._claude.exchanges.at(-1)) {
                 const answer = exchange.blocks.filter(b => b.text).map(b => b.text).join('\n\n');
                 if (answer) {
-                    row.footer.add_child(iconButton('edit-copy-symbolic', _('Copy'), () => {
-                        St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, answer);
-                    }, 'islet-tool', 12));
+                    row.footer.add_child(iconButton('edit-copy-symbolic', _('Copy'), b => copyText(answer, b), 'islet-tool', 12));
                 }
             }
         }
@@ -358,5 +447,6 @@ export class ClaudeTab {
             GLib.source_remove(this._scrollId);
         this._claude.disconnectObject(this);
         this._theme.disconnectObject(this);
+        this._settings.disconnectObject(this);
     }
 }

@@ -330,6 +330,109 @@ export async function run(controller, dir) {
             await wait(400);
         });
 
+        // Polish: stability, shadow, equaliser, copy, eyedropper panels, Claude menu, calendar.
+        await step('polish', async () => {
+            const island = controller.island;
+            // While opening, the content's centre must not move (no shiver).
+            island.close();
+            await wait(800);
+            const centres = [];
+            const sampler = GLib.timeout_add(GLib.PRIORITY_HIGH, 8, () => {
+                if (island._openLayer.visible) {
+                    const [ok, box] = [true, island._openLayer.get_transformed_extents()];
+                    if (ok)
+                        centres.push(box.get_x() + box.get_width() / 2);
+                }
+                return GLib.SOURCE_CONTINUE;
+            });
+            controller.open('timer');
+            await wait(900);
+            GLib.source_remove(sampler);
+            const spread = centres.length ? Math.max(...centres) - Math.min(...centres) : 0;
+            expect(`the open content stays put while the island opens (${centres.length} samples, drift ${spread.toFixed(2)} px)`,
+                centres.length > 5 && spread <= 1);
+            island.close();
+            await waitFor(() => !island._spring.running, 3000);
+            await wait(200);
+            expect('no shadow left once closed', !island._shadow.visible);
+
+            // Equaliser keeps dancing.
+            const media = controller.media;
+            if (media.current?.playing && controller._compactWidgets?.eq) {
+                const bar = controller._compactWidgets.eq._bars[0];
+                const a1 = bar.scale_y;
+                await wait(250);
+                const a2 = bar.scale_y;
+                expect(`the equaliser moves (${a1.toFixed(2)} → ${a2.toFixed(2)})`, Math.abs(a1 - a2) > 0.01);
+            }
+
+            // Eyedropper panel in Capture: formats and recent colours.
+            controller._settings.set_strv('color-history', ['#3584E4', '#E62D42', '#3A944A']);
+            controller.open('capture');
+            await wait(700);
+            const capture = controller.panel.tab('capture')._eyedropper;
+            await clickActor(capture._formatButtons.rgb);
+            expect(`format chips work (${controller._settings.get_string('color-format')}, shows ${capture._code.child.text})`,
+                controller._settings.get_string('color-format') === 'rgb' && capture._code.child.text.startsWith('rgb('));
+            await clickActor(capture._history.get_child_at_index(0));
+            const history = controller._settings.get_strv('color-history');
+            expect(`a recent colour becomes current (${history[0]})`, history[0] === '#E62D42');
+            expect('copying is confirmed on the swatch', capture._swatch.has_style_class_name('islet-copied'));
+            await shot('12-capture-eyedropper', 340);
+            controller._settings.reset('color-format');
+
+            // Claude menu.
+            controller.open('claude');
+            await wait(700);
+            const claudeTab = controller.panel.tab('claude');
+            claudeTab._claude.account = 'ready';
+            claudeTab._claude.emit('account');
+            await clickActor(claudeTab._optionsButton);
+            await wait(400);
+            expect('the Claude menu opens', claudeTab._options.visible);
+            const haiku = claudeTab._chipRows[0].get_child_at_index(2);
+            await clickActor(haiku);
+            expect(`choosing a model works (${controller._settings.get_string('claude-model')})`,
+                controller._settings.get_string('claude-model') === 'claude-haiku-5-5');
+            await shot('13-claude-menu', 430);
+            controller._settings.reset('claude-model');
+            claudeTab._toggleOptions(false);
+
+            // Calendar: next week, a day.
+            controller.open('home');
+            await wait(700);
+            const agenda = controller.panel.tab('home')._agenda;
+            const before = agenda._selected.getTime();
+            const next = agenda.actor.get_first_child().get_child_at_index(2);
+            await clickActor(next);
+            expect('the next-week arrow moves a week', Math.round((agenda._selected.getTime() - before) / 864e5) === 7);
+            const thursday = agenda._week.get_child_at_index(3).get_child_at_index(1);
+            await clickActor(thursday);
+            expect(`a click on a day selects it (${agenda._selected.toDateString()})`, thursday.has_style_class_name('islet-day-selected') ||
+                agenda._week.get_child_at_index(3).get_child_at_index(1).has_style_class_name('islet-day-selected'));
+            await shot('14-calendar-next-week', 340);
+            island.close();
+            await wait(500);
+            expect('closing brings the calendar back to today', agenda._selected.toDateString() === new Date().toDateString());
+
+            // Copying a sketch: the whole drawing, even below the visible page.
+            controller.open('notes');
+            await wait(600);
+            const notesTab = controller.panel.tab('notes');
+            const tall = controller.notes.create('sketch');
+            tall.strokes = [{tool: 'pen', color: [0, 0, 0], width: 4 / 400, points: [[0.1, 0.1, 1], [0.5, 1.4, 1]]}];
+            notesTab._select(tall);
+            await wait(400);
+            const copyButton = notesTab._toolbar.get_children().find(b => b.accessible_name === _('Copy'));
+            await clickActor(copyButton);
+            const size = notesTab.lastCopy;
+            expect(`a copied sketch holds the whole drawing (${size?.width}×${size?.height})`, size && size.height >= size.width * 1.4);
+            expect('the copy button confirms', copyButton.has_style_class_name('islet-copied'));
+            controller.notes.remove(tall);
+            island.close();
+            await wait(500);
+        });
+
         // Volume OSD (routed to the island).
         await step('osd', async () => {
             await wait(600);

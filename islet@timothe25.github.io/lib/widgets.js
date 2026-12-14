@@ -8,6 +8,7 @@ import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 let iconsDir = null;
 let useOrientation = null;
@@ -131,16 +132,17 @@ class IsletArtwork extends St.Bin {
 });
 
 /**
- * Four bars that bounce while music plays. Each bar eases on its own, forever,
- * on the compositor's clock: nothing runs in JavaScript per frame.
+ * Four bars that dance while music plays. A timeline bound to the bars runs on
+ * the compositor's frame clock: it pauses by itself while they are off screen
+ * and resumes as soon as they show again, so they never freeze mid-song.
  */
 export const Equalizer = GObject.registerClass(
 class IsletEqualizer extends St.BoxLayout {
     _init(height = 14, color = null) {
         super._init({style_class: 'islet-equalizer', y_align: Clutter.ActorAlign.CENTER});
-        this._height = height;
         this._bars = [];
         this._playing = false;
+        this._level = 0.3; // eased between still and dancing
         for (let i = 0; i < 4; i++) {
             const bar = new St.Widget({
                 style_class: 'islet-equalizer-bar',
@@ -154,8 +156,15 @@ class IsletEqualizer extends St.BoxLayout {
             this.add_child(bar);
         }
         this.setColor(color);
-        this.connect('notify::mapped', () => this._sync());
-        this.connect('destroy', () => this._bars.forEach(b => b.remove_all_transitions()));
+        // Each bar mixes two waves of its own: never in step, never repeating soon.
+        this._waves = [[2.1, 3.7, 0.0], [2.9, 1.7, 1.3], [1.6, 4.3, 2.4], [2.5, 3.1, 0.7]];
+        this._timeline = new Clutter.Timeline({actor: this, duration: 1000, repeat_count: -1});
+        this._timeline.connect('new-frame', () => this._frame());
+        this._start = GLib.get_monotonic_time();
+        this.connect('destroy', () => {
+            this._timeline.stop();
+            this._timeline = null;
+        });
     }
 
     setColor(css) {
@@ -163,31 +172,36 @@ class IsletEqualizer extends St.BoxLayout {
             bar.set_style(css ? `background-color: ${css};` : null);
     }
 
-    set playing(playing) {
-        if (this._playing === playing)
-            return;
-        this._playing = playing;
-        this._sync();
+    get playing() {
+        return this._playing;
     }
 
-    _sync() {
-        const animate = this._playing && this.mapped && St.Settings.get().enable_animations;
+    set playing(playing) {
+        playing = Boolean(playing);
+        if (this._playing === playing && this._timeline?.is_playing())
+            return;
+        this._playing = playing;
+        if (!this._timeline)
+            return;
+        // Also runs after a stop, to settle the bars softly.
+        if (!this._timeline.is_playing())
+            this._timeline.start();
+    }
+
+    _frame() {
+        const t = (GLib.get_monotonic_time() - this._start) / 1e6;
+        const animate = St.Settings.get().enable_animations;
+        // Ease the overall movement in and out instead of jumping.
+        const goal = this._playing && animate ? 1 : 0;
+        this._level += (goal - this._level) * 0.12;
         this._bars.forEach((bar, i) => {
-            bar.remove_all_transitions();
-            if (!animate) {
-                bar.ease({scale_y: this._playing ? 0.55 : 0.3, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
-                return;
-            }
-            const durations = [420, 330, 510, 380];
-            bar.scale_y = 0.25 + 0.1 * i;
-            bar.ease({
-                scale_y: 1,
-                duration: durations[i],
-                mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
-                repeatCount: -1,
-                autoReverse: true,
-            });
+            const [a, b, phase] = this._waves[i];
+            const wave = 0.5 + 0.3 * Math.sin(t * a * Math.PI + phase) + 0.2 * Math.sin(t * b * Math.PI + phase * 1.7);
+            const still = this._playing ? 0.5 : 0.3;
+            bar.scale_y = still + (Math.max(0.18, Math.min(1, wave)) - still) * this._level;
         });
+        if (!this._playing && this._level < 0.01)
+            this._timeline.stop();
     }
 });
 
@@ -319,4 +333,81 @@ export function openUri(uri) {
     } catch (e) {
         console.warn(`Islet: could not open ${uri}: ${e.message}`);
     }
+}
+
+/** The first St.Icon and St.Label inside a button. */
+function buttonParts(button) {
+    let icon = null, text = null;
+    const visit = actor => {
+        if (!actor)
+            return;
+        if (!icon && actor instanceof St.Icon)
+            icon = actor;
+        else if (!text && actor instanceof St.Label)
+            text = actor;
+        for (let c = actor.get_first_child?.(); c; c = c.get_next_sibling())
+            visit(c);
+    };
+    visit(button.get_child?.() ?? button);
+    return {icon, text};
+}
+
+/**
+ * Confirms a copy on the button that did it: a soft pop, a green check (and
+ * "Copied" for a text button), then back to normal.
+ *
+ * @param {St.Widget} button - the button that copied
+ */
+export function flashCopied(button) {
+    if (!button || !button.get_stage())
+        return;
+    const {icon, text} = buttonParts(button);
+    if (!button._copied) {
+        button._copied = {gicon: icon?.gicon ?? null, text: text?.text ?? null};
+        button.connect('destroy', () => {
+            if (button._copied?.timeout)
+                GLib.source_remove(button._copied.timeout);
+        });
+    }
+    const saved = button._copied;
+    if (saved.timeout)
+        GLib.source_remove(saved.timeout);
+    if (icon)
+        icon.gicon = Gio.ThemedIcon.new('object-select-symbolic');
+    if (text)
+        text.text = _('Copied');
+    button.add_style_class_name('islet-copied');
+    button.set_pivot_point(0.5, 0.5);
+    button.remove_transition('scale-x');
+    button.remove_transition('scale-y');
+    if (St.Settings.get().enable_animations) {
+        button.set_scale(0.8, 0.8);
+        button.ease({scale_x: 1, scale_y: 1, duration: 420, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+    }
+    saved.timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1400, () => {
+        saved.timeout = 0;
+        const restore = () => {
+            if (icon && saved.gicon)
+                icon.gicon = saved.gicon;
+            if (text && saved.text !== null)
+                text.text = saved.text;
+            button.remove_style_class_name('islet-copied');
+        };
+        const part = icon ?? text;
+        if (part && St.Settings.get().enable_animations) {
+            part.ease({opacity: 0, duration: 120, mode: Clutter.AnimationMode.EASE_IN_QUAD, onStopped: () => {
+                restore();
+                part.ease({opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            }});
+        } else {
+            restore();
+        }
+        return GLib.SOURCE_REMOVE;
+    });
+}
+
+/** Copies text to the clipboard and confirms it on `button`. */
+export function copyText(text, button = null) {
+    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, text);
+    flashCopied(button);
 }

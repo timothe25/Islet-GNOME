@@ -6,14 +6,16 @@
 // when retargeted halfway (open, then close before the end).
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 /** Presets: response (seconds for one oscillation) and damping fraction. */
+// Damping close to 1: the shape settles with a barely visible overshoot (well
+// under a pixel on the open island), never a wobble that rounding turns into a
+// visible shiver.
 export const Presets = {
-    gentle: {response: 0.55, damping: 0.86},
-    standard: {response: 0.42, damping: 0.80},
-    brisk: {response: 0.32, damping: 0.78},
+    gentle: {response: 0.55, damping: 0.94},
+    standard: {response: 0.44, damping: 0.9},
+    brisk: {response: 0.34, damping: 0.87},
 };
 
 function animationsEnabled() {
@@ -80,7 +82,9 @@ export class Spring {
             onDone?.();
             return;
         }
-        const now = GLib.get_monotonic_time() / 1e6;
+        // Time comes from the timeline, i.e. the frame clock (presentation times):
+        // steps between frames stay even.
+        const now = this._now();
         // Freeze each value where it is, with its velocity, then retarget.
         this._sample(now);
         for (const [key, to] of Object.entries(targets)) {
@@ -98,10 +102,16 @@ export class Spring {
         this._onDone = onDone;
         if (!this._timeline) {
             // The duration only bounds the timeline; the spring decides when it ends.
-            this._timeline = new Clutter.Timeline({actor: this._actor, duration: 4000, repeat_count: -1});
+            this._timeline = new Clutter.Timeline({actor: this._actor, duration: 60000});
             this._timeline.connect('new-frame', () => this._frame());
+            this._timeline.connect('completed', () => this._finish());
             this._timeline.start();
+            this._start = 0;
         }
+    }
+
+    _now() {
+        return this._timeline ? this._timeline.get_elapsed_time() / 1000 : 0;
     }
 
     _sample(now) {
@@ -132,12 +142,13 @@ export class Spring {
     }
 
     _frame() {
-        const now = GLib.get_monotonic_time() / 1e6;
-        this._sample(now);
+        this._sample(this._now());
         let settled = true;
         for (const s of Object.values(this._state)) {
+            // Settled once nothing would move by a tenth of a pixel any more.
             const scale = Math.max(1, Math.abs(s.to - s.from));
-            if (Math.abs(s.value - s.to) > 0.002 * scale || Math.abs(s.velocity) > 0.02 * scale) {
+            const tolerance = Math.min(0.1, 0.002 * scale);
+            if (Math.abs(s.value - s.to) > tolerance || Math.abs(s.velocity) > tolerance * 10) {
                 settled = false;
                 break;
             }
@@ -149,12 +160,20 @@ export class Spring {
             }
         }
         this._apply(this.values);
-        if (settled) {
-            this._stop();
-            const done = this._onDone;
-            this._onDone = null;
-            done?.();
+        if (settled)
+            this._finish();
+    }
+
+    _finish() {
+        for (const s of Object.values(this._state)) {
+            s.value = s.to;
+            s.velocity = 0;
         }
+        this._apply(this.values);
+        this._stop();
+        const done = this._onDone;
+        this._onDone = null;
+        done?.();
     }
 
     _stop() {

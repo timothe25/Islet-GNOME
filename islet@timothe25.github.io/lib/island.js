@@ -51,7 +51,9 @@ export const Island = GObject.registerClass({
         this._openExtra = 0;
         this._grab = null;
         this._peek = false;
-        this.pivot_point = new Graphene.Point({x: 0.5, y: 0.5});
+        this._layerTargets = {};
+        // Hover grows the island downward, from the top bar.
+        this.pivot_point = new Graphene.Point({x: 0.5, y: 0});
 
         this._dateMenu = Main.panel.statusArea.dateMenu;
         this._clock = this._dateMenu?._clockDisplay ?? null;
@@ -175,6 +177,17 @@ export const Island = GObject.registerClass({
     }
 
     _target(state) {
+        const target = this._computeTarget(state);
+        // Where each layer's content sits once settled (see _apply).
+        const key = this._layerKey(state);
+        // The plain idle island has no content of its own: keep the compact
+        // layer at its last size while it fades out.
+        if (key !== State.IDLE)
+            this._layerTargets[key] = target;
+        return target;
+    }
+
+    _computeTarget(state) {
         const clock = this._clockRect();
         const s = this.scale;
         const cx = clock.x + clock.w / 2;
@@ -238,8 +251,11 @@ export const Island = GObject.registerClass({
     }
 
     _apply({x, y, w, h, r, a, o}) {
-        this.set_position(Math.round(x), Math.round(y));
-        this.set_size(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+        const ix = Math.round(x), iy = Math.round(y);
+        const width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
+        this.set_position(ix, iy);
+        this.set_size(width, height);
+
         const colors = this._theme.colors;
         const bg = mixColor(Palette.pill, colors.bg, o);
         bg[3] = a;
@@ -248,28 +264,40 @@ export const Island = GObject.registerClass({
         const border = this._theme.dark || o < 0.5
             ? `rgba(255,255,255,${(closedEdge + 0.07 * o).toFixed(3)})`
             : `rgba(0,0,0,${(0.08 * o).toFixed(3)})`;
-        const width = Math.round(w), height = Math.round(h);
-        this._bg.set_position(0, 0);
         this._bg.set_size(width, height);
         this._bg.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${a > 0.01 ? 1 : 0}px solid ${border};`);
 
-        if (this._compactLayer.visible) {
-            this._compactLayer.set_position(0, 0);
-            this._compactLayer.set_size(width, height);
-        }
-        if (this._bannerLayer.visible) {
-            const [bw, bh] = this._bannerSize.map(v => v * this.scale);
-            this._bannerLayer.set_size(bw, bh);
-            this._bannerLayer.set_position(Math.round((width - bw) / 2), 0);
-        }
-        if (this._openLayer.visible) {
-            this._openLayer.set_position(Math.round((width - this._openLayer.width) / 2), 0);
-        }
-        if (this._shadow.visible) {
-            this._shadow.set_position(Math.round(x), Math.round(y));
-            this._shadow.set_size(width, height);
-            this._shadow.opacity = Math.round(255 * Math.max(0, Math.min(1, (o - 0.6) / 0.4)));
-            this._shadow.set_style(`border-radius: ${Math.round(r)}px;`);
+        // Content stays where it will end up on screen while the shape moves
+        // around it: laid out at its final size, never nudged by a rounding.
+        const place = (layer, key) => {
+            const target = this._layerTargets[key];
+            if (!layer.visible || !target)
+                return;
+            if (key !== State.OPEN)
+                layer.set_size(Math.round(target.w), Math.round(target.h));
+            layer.set_position(Math.round(target.x) - ix, Math.round(target.y) - iy);
+        };
+        place(this._compactLayer, State.COMPACT);
+        place(this._bannerLayer, State.BANNER);
+        place(this._openLayer, State.OPEN);
+
+        // The shadow belongs to the open island only, at its final size: it fades
+        // in as the island opens and is gone once it has closed.
+        const shadow = Math.max(0, Math.min(1, (o - 0.55) / 0.45));
+        if (shadow > 0.005) {
+            const t = this._layerTargets[State.OPEN];
+            const shape = t ? `${Math.round(t.x)},${Math.round(t.y)},${Math.round(t.w)},${Math.round(t.h)}` : '';
+            if (t && shape !== this._shadowShape) {
+                this._shadowShape = shape;
+                this._shadow.set_position(Math.round(t.x), Math.round(t.y));
+                this._shadow.set_size(Math.round(t.w), Math.round(t.h));
+                this._shadow.set_style(`border-radius: ${Math.round(t.r)}px;`);
+            }
+            this._shadow.visible = true;
+            this._shadow.opacity = Math.round(255 * shadow);
+        } else if (this._shadow.visible) {
+            this._shadow.opacity = 0;
+            this._shadow.visible = false;
         }
     }
 
@@ -295,7 +323,6 @@ export const Island = GObject.registerClass({
     // MARK: States
 
     _go(state) {
-        const previous = this._state;
         this._state = state;
         if (state !== State.IDLE)
             this._peek = false;
@@ -314,13 +341,15 @@ export const Island = GObject.registerClass({
                     layer.visible = true;
                 }
                 if (key === State.OPEN) {
-                    layer.scale_x = layer.scale_y = 0.96;
-                    layer.ease({scale_x: 1, scale_y: 1, duration: 320, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
+                    // Settles into place as the shape opens: a short drop, no scaling.
+                    layer.remove_transition('translation-y');
+                    layer.translation_y = -10;
+                    layer.ease({translation_y: 0, delay: 40, duration: 420, mode: Clutter.AnimationMode.EASE_OUT_QUINT});
                 }
-                layer.ease({opacity: 255, delay: previous === State.IDLE || key === State.COMPACT ? 60 : 110,
-                    duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                layer.ease({opacity: 255, delay: key === State.OPEN ? 70 : key === State.BANNER ? 60 : 30,
+                    duration: key === State.OPEN ? 260 : 200, mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
             } else if (layer.visible) {
-                layer.ease({opacity: 0, duration: 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                layer.ease({opacity: 0, duration: key === State.OPEN ? 110 : 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                     onStopped: finished => {
                         if (!finished || this._layerKey(this._state) === key)
                             return;
@@ -331,14 +360,8 @@ export const Island = GObject.registerClass({
                     }});
             }
         }
-        this._shadow.visible = state === State.OPEN || this._shadow.opacity > 0;
-        if (state === State.OPEN)
-            this._shadow.visible = true;
         this._syncClock();
-        this._spring.animateTo(this._target(state), this._preset(), () => {
-            if (this._state !== State.OPEN)
-                this._shadow.visible = false;
-        });
+        this._spring.animateTo(this._target(state), this._preset());
         this._syncHover();
     }
 
@@ -502,16 +525,32 @@ export const Island = GObject.registerClass({
     // MARK: Input
 
     _onHover() {
-        this._syncHover();
+        // Leaving is confirmed a moment later: at the very edge, a pointer
+        // flickering in and out must not make the island shiver.
+        if (this._leaveId) {
+            GLib.source_remove(this._leaveId);
+            this._leaveId = 0;
+        }
+        if (this.hover) {
+            this._hovered = true;
+            this._syncHover();
+            return;
+        }
+        this._leaveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 90, () => {
+            this._leaveId = 0;
+            this._hovered = this.hover;
+            this._syncHover();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     /**
-     * Hovering invites a click: the island swells with a little bounce (a GPU
-     * transform, no relayout), the pointer becomes a hand, and the idle island
-     * shows itself as a black pill around the clock.
+     * Hovering invites a click: the island swells gently (a GPU transform, no
+     * relayout), the pointer becomes a hand, and the idle island shows itself
+     * as a black pill around the clock.
      */
     _syncHover() {
-        const hover = this.hover && this._state !== State.OPEN;
+        const hover = Boolean(this._hovered) && this._state !== State.OPEN;
         if (hover !== this._pointer) {
             this._pointer = hover;
             setPointerCursor(this, hover);
@@ -539,7 +578,7 @@ export const Island = GObject.registerClass({
         const animate = St.Settings.get().enable_animations;
         let scale = 1;
         if (hover && animate)
-            scale = this._state === State.BANNER ? 1.025 : 1.08;
+            scale = this._state === State.BANNER ? 1.02 : 1.05;
         if (this.scale_x === scale && !this.get_transition('scale-x'))
             return;
         this.remove_transition('scale-x');
@@ -551,8 +590,8 @@ export const Island = GObject.registerClass({
         this.ease({
             scale_x: scale,
             scale_y: scale,
-            duration: hover ? 320 : 220,
-            mode: hover ? Clutter.AnimationMode.EASE_OUT_BACK : Clutter.AnimationMode.EASE_OUT_CUBIC,
+            duration: hover ? 380 : 260,
+            mode: hover ? Clutter.AnimationMode.EASE_OUT_QUINT : Clutter.AnimationMode.EASE_OUT_CUBIC,
         });
     }
 
@@ -587,6 +626,8 @@ export const Island = GObject.registerClass({
     _onDestroy() {
         if (this._retargetId)
             GLib.source_remove(this._retargetId);
+        if (this._leaveId)
+            GLib.source_remove(this._leaveId);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
