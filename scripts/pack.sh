@@ -42,5 +42,9 @@ PY
 (cd "$TMP/ego" && zip -qr "$OUT/islet-ego.zip" .)
 rm -rf "$TMP"
 
-(cd "$OUT" && shasum -a 256 "$UUID.zip" > "$UUID.zip.sha256")
+if command -v sha256sum >/dev/null; then
+  (cd "$OUT" && sha256sum "$UUID.zip" > "$UUID.zip.sha256")
+else
+  (cd "$OUT" && shasum -a 256 "$UUID.zip" > "$UUID.zip.sha256")
+fi
 ls -la "$OUT"
