@@ -936,6 +936,12 @@
   font-weight: bold;
 }
 
-.islet-allow:hover {
+.islet-allow:hover,
+.islet-light .islet-chip.islet-allow:hover {
   background-color: #e3876a;
+}
+
+.islet-light .islet-chip.islet-allow {
+  background-color: #d97757;
+  color: #fff;
 }

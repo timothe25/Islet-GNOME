@@ -17,6 +17,7 @@ import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 import Gettext from 'gettext';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {describeTool} from './claude.js';
 import {Controller} from './controller.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'screenshot_area');
@@ -279,12 +280,13 @@ export async function run(controller, dir) {
             claude.exchanges = [{
                 id: 'x1', question: 'Ajoute une section Installation au README', label: null, running: true,
                 thinking: false, failed: null, sources: [], blocks: [
-                    {id: 's1', step: {tool: 'Read', icon: 'document-open-symbolic', title: 'Read README.md', detail: 'README.md', activity: 'Reading README.md', state: 'done'}},
+                    {id: 's1', step: {tool: 'Read', ...describeTool('Read', {file_path: '/home/me/Projet/README.md'}, '/home/me/Projet'), state: 'done'}},
+                    {id: 's0', step: {tool: 'WebSearch', ...describeTool('WebSearch', {query: 'gnome-extensions install'}, ''), state: 'done'}},
                     {id: 't1', text: 'Le README n’a pas encore de section **Installation**. Je l’ajoute après l’introduction, avec la commande `gnome-extensions install`.'},
-                    {id: 's2', step: {tool: 'Edit', icon: 'document-edit-symbolic', title: 'Edited README.md', detail: 'README.md', activity: 'Editing README.md', state: 'running'}},
+                    {id: 's2', step: {tool: 'Edit', ...describeTool('Edit', {file_path: '/home/me/Projet/README.md'}, '/home/me/Projet'), state: 'running'}},
                 ],
             }];
-            claude.permission = {id: 'p', tool: 'Edit', input: {}, title: 'Edit README.md?', detail: 'Projet/README.md',
+            claude.permission = {id: 'p', tool: 'Edit', input: {}, title: _('Edit %s?').format('README.md'), detail: '~/Projet/README.md',
                 preview: '## Installation\n\ngnome-extensions install islet.zip'};
             claude.emit('account');
             claude.emit('changed');
@@ -299,12 +301,12 @@ export async function run(controller, dir) {
                     if (tab === 'notes')
                         controller.panel.tab('notes')._select(controller.notes.notes[tab === 'notes' && theme === 'light' ? 1 : 0]);
                     controller.open(tab);
-                    await shot(`10-${theme}-${tab}`, 340);
+                    await shot(`10-${theme}-${tab}`, ['notes', 'claude'].includes(tab) ? 430 : 340);
                 });
                 if (theme === 'dark' && tab === 'notes') {
                     await step('sketch', async () => {
                         controller.panel.tab('notes')._select(controller.notes.notes.find(n => n.kind === 'sketch'));
-                        await shot(`10-${theme}-sketch`, 340);
+                        await shot(`10-${theme}-sketch`, 430);
                     });
                 }
                 if (theme === 'light' && tab === 'claude')
