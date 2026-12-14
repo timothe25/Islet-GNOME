@@ -124,7 +124,9 @@ export class ClaudeTab {
     }
 
     _buildOptions() {
-        const box = new St.BoxLayout({...vertical(), style_class: 'islet-claude-options', x_expand: true, visible: false});
+        // Sits right above the input, even when there's no conversation yet.
+        const box = new St.BoxLayout({...vertical(), style_class: 'islet-claude-options', x_expand: true, visible: false,
+            y_align: Clutter.ActorAlign.END});
         const row = (title, key, choices) => {
             const line = new St.BoxLayout({style_class: 'islet-option-row', x_expand: true});
             line.add_child(label(title, 'islet-option-title', {y_align: Clutter.ActorAlign.CENTER}));
@@ -163,6 +165,7 @@ export class ClaudeTab {
         if (show) {
             if (this._claude.account === 'unknown')
                 this._claude.checkAccount();
+            box.y_expand = !this._scroll.visible;
             box.visible = true;
             box.opacity = 0;
             box.translation_y = 10;

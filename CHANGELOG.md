@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.2 – 2026-12-14
+
+- **Smoother animations**: springs damped to settle without any shiver, timed on the frame clock; content stays exactly in place while the island morphs (checked on every painted frame in CI); calmer hover swell, with leaving confirmed a moment later so the edge doesn't flicker.
+- **No shadow left on the wallpaper** once the island has closed.
+- **Eyedropper** in Capture works exactly like in Controls: HEX / RGB / HSL (shared), click the colour or its code to copy, and recent colours now work (a click makes one current and copies it).
+- **Copy confirmations**: every copy button pops a green check.
+- **Sketch copy** holds the whole drawing, even below the visible page.
+- **Claude menu** next to the input: model, reasoning, actions, and sign in / sign out.
+- **Calendar**: arrows change the week, a click on a day shows its events, the date goes back to today.
+- **Equaliser** bars never freeze while music plays.
+
 ## 1.0.1 – 2026-12-14
 
 - **Eyedropper no longer freezes the desktop** (GNOME 50+): it now uses GNOME's own colour picker, with its magnifier.

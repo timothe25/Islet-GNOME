@@ -645,7 +645,7 @@
 }
 
 .islet-eyedropper {
-  width: 210px;
+  width: 236px;
   spacing: 10px;
 }
 
@@ -664,6 +664,7 @@
 .islet-color-code {
   font-weight: bold;
   font-family: monospace;
+  font-size: 0.88em;
 }
 
 .islet-formats {

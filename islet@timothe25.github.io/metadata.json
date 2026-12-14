@@ -13,5 +13,5 @@
   "url": "https://github.com/timothe25/Islet-GNOME",
   "settings-schema": "org.gnome.shell.extensions.islet",
   "gettext-domain": "islet",
-  "version-name": "1.0.1"
+  "version-name": "1.0.2"
 }
