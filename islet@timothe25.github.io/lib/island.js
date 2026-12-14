@@ -110,6 +110,11 @@ export const Island = GObject.registerClass({
         global.display.connectObject('in-fullscreen-changed', () => this._retargetSoon(), this);
 
         this.connect('notify::hover', () => this._onHover());
+        this.connect('enter-event', () => {
+            if (this.debug)
+                console.log(`Islet selftest: enter-event (hover ${this.hover})`);
+            return Clutter.EVENT_PROPAGATE;
+        });
         this.connect('destroy', () => this._onDestroy());
         this._retargetSoon();
     }
