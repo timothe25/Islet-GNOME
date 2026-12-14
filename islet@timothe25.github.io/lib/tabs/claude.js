@@ -301,22 +301,26 @@ export class ClaudeTab {
             return;
         }
         const head = new St.BoxLayout({style_class: 'islet-permission-head'});
-        head.add_child(icon('dialog-question-symbolic', 16));
-        head.add_child(label(p.title, 'islet-permission-title', {x_expand: true}));
-        this._permission.add_child(head);
+        head.add_child(icon('islet:claude', 16, 'islet-claude-mark'));
+        const text = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        text.add_child(label(p.title, 'islet-permission-title'));
         if (p.detail)
-            this._permission.add_child(label(p.detail, 'islet-caption'));
+            text.add_child(label(p.detail, 'islet-caption'));
+        head.add_child(text);
+        const buttons = new St.BoxLayout({style_class: 'islet-permission-buttons', y_align: Clutter.ActorAlign.CENTER});
+        buttons.add_child(textButton(_('Deny'), () => this._claude.deny(), 'islet-chip'));
+        buttons.add_child(textButton(_('Always'), () => this._claude.allow(true), 'islet-chip'));
+        const allow = textButton(_('Allow'), () => this._claude.allow(false), 'islet-chip islet-allow');
+        buttons.add_child(allow);
+        head.add_child(buttons);
+        this._permission.add_child(head);
         if (p.preview) {
-            const preview = new St.Label({text: p.preview.split('\n').slice(0, 5).join('\n'), style_class: 'islet-permission-preview'});
+            const lines = p.preview.split('\n').filter(l => l.trim());
+            const preview = new St.Label({text: lines.slice(0, 2).join('\n') + (lines.length > 2 ? '\n…' : ''),
+                style_class: 'islet-permission-preview'});
             preview.clutter_text.ellipsize = 3;
             this._permission.add_child(preview);
         }
-        const buttons = new St.BoxLayout({style_class: 'islet-permission-buttons', x_align: Clutter.ActorAlign.END});
-        buttons.add_child(textButton(_('Deny'), () => this._claude.deny(), 'islet-chip'));
-        buttons.add_child(textButton(_('Always'), () => this._claude.allow(true), 'islet-chip'));
-        const allow = textButton(_('Allow'), () => this._claude.allow(false), 'islet-button islet-accent-button');
-        buttons.add_child(allow);
-        this._permission.add_child(buttons);
         this._permission.opacity = 0;
         this._permission.translation_y = 12;
         this._permission.ease({opacity: 255, translation_y: 0, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUINT});

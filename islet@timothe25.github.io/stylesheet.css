@@ -558,17 +558,19 @@
 
 .islet-note-entry {
   border: none;
-  border-radius: 14px;
-  padding: 10px 12px;
-  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 0;
+  padding: 4px 10px 8px 10px;
+  background-color: transparent;
   color: #fff;
   caret-color: #fff;
   selection-background-color: rgba(53, 132, 228, 0.6);
   box-shadow: none;
 }
 
-.islet-note-entry:focus {
-  background-color: rgba(255, 255, 255, 0.07);
+.islet-note-entry:focus,
+.islet-note-title:focus {
+  background-color: transparent;
+  box-shadow: none;
 }
 
 .islet-canvas-frame {
@@ -704,14 +706,14 @@
 
 .islet-permission {
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: 8px 10px 8px 12px;
   spacing: 6px;
   background-color: rgba(217, 119, 87, 0.16);
   border: 1px solid rgba(217, 119, 87, 0.45);
 }
 
 .islet-permission-head {
-  spacing: 8px;
+  spacing: 10px;
 }
 
 .islet-permission-title {
@@ -720,8 +722,8 @@
 
 .islet-permission-preview {
   font-family: monospace;
-  font-size: 0.85em;
-  padding: 6px 8px;
+  font-size: 0.8em;
+  padding: 4px 8px;
   border-radius: 8px;
   background-color: rgba(0, 0, 0, 0.25);
 }
@@ -857,7 +859,7 @@
 .islet-light .islet-note-row:hover { background-color: rgba(0, 0, 0, 0.05); }
 .islet-light .islet-note-row:checked { background-color: rgba(0, 0, 0, 0.08); }
 .islet-light .islet-segment { background-color: rgba(0, 0, 0, 0.05); }
-.islet-light .islet-note-entry,
+.islet-light .islet-note-entry { color: #16161a; caret-color: #16161a; }
 .islet-light .islet-entry { background-color: rgba(0, 0, 0, 0.05); color: #16161a; caret-color: #16161a; }
 .islet-light .islet-canvas-frame { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
 .islet-light .islet-empty-icon { color: rgba(0, 0, 0, 0.3); }
@@ -905,4 +907,35 @@
 
 .islet-tool-column .islet-tool {
   padding: 5px;
+}
+
+/* Note: title above the body */
+.islet-note-paper {
+  border-radius: 14px;
+  padding: 6px 4px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.islet-note-title {
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  padding: 4px 10px 0 10px;
+  font-weight: bold;
+  font-size: 1.25em;
+  color: #fff;
+  caret-color: #fff;
+}
+
+.islet-light .islet-note-paper { background-color: rgba(0, 0, 0, 0.04); }
+.islet-light .islet-note-title { color: #16161a; caret-color: #16161a; }
+
+.islet-allow {
+  background-color: #d97757;
+  color: #fff;
+  font-weight: bold;
+}
+
+.islet-allow:hover {
+  background-color: #e3876a;
 }

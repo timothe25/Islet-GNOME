@@ -96,6 +96,8 @@ export class Controller {
             this._extension.openPreferences();
         });
         this.island.setOpenContent(this.panel);
+        // Notes and Claude get a taller island, like on the Mac.
+        this.panel.connect('tab-changed', (_p, tab) => this.island.setOpenExtra(['notes', 'claude'].includes(tab) ? 90 : 0));
         this.panel.show(this._settings.get_string('last-tab'));
 
         this.island.connect('activate', (_i, button) => this._onActivate(button));

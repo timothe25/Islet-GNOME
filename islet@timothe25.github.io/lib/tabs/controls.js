@@ -43,8 +43,8 @@ class VolumeControl {
         this._icon = image;
         this._control = Volume.getMixerControl();
         this._stream = null;
-        this._mute = new St.Button({child: image, style_class: 'islet-icon-button', accessible_name: _('Mute')});
         row.remove_child(image);
+        this._mute = new St.Button({child: image, style_class: 'islet-icon-button', accessible_name: _('Mute')});
         row.insert_child_at_index(this._mute, 0);
         this._mute.connect('clicked', () => {
             if (this._stream)

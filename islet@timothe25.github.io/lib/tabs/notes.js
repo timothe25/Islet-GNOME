@@ -300,28 +300,27 @@ const Canvas = GObject.registerClass({
 
 // MARK: Text
 
-/** The text editor: multi-line entry with a bold title line, bullets and checkboxes. */
+/** The text editor: a title line, then the body with bullets and checkboxes. */
 class TextEditor {
     constructor() {
+        this.title = new St.Entry({style_class: 'islet-note-title', can_focus: true, x_expand: true,
+            hint_text: _('Title')});
         this.entry = new St.Entry({style_class: 'islet-note-entry', can_focus: true, x_expand: true,
-            hint_text: _('Title\nWrite here… “- ” starts a list, “[] ” a checklist.')});
+            hint_text: _('Write here… “- ” starts a list, “[] ” a checklist.')});
         const text = this.entry.clutter_text;
         text.single_line_mode = false;
         text.activatable = false;
         text.line_wrap = true;
         text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
-        text.y_align = Clutter.ActorAlign.START;
         this.scroll = new St.ScrollView({style_class: 'islet-scroll islet-note-scroll', x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
-        const box = new St.BoxLayout({...vertical(), x_expand: true, y_expand: true, reactive: true});
+        const box = new St.BoxLayout({...vertical(), x_expand: true, y_expand: true, reactive: true, style_class: 'islet-note-paper'});
+        box.add_child(this.title);
         box.add_child(this.entry);
         // A click under the text puts the cursor at its end.
-        box.connect('button-press-event', (_a, event) => {
-            if (global.stage.get_event_actor?.(event) === box || event.get_source?.() === box) {
-                this.focus();
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
+        box.connect('button-press-event', () => {
+            this.focusBody();
+            return Clutter.EVENT_STOP;
         });
         if (this.scroll.set_child)
             this.scroll.set_child(box);
@@ -330,6 +329,9 @@ class TextEditor {
         this._note = null;
         this._busy = false;
 
+        this.title.clutter_text.connect('text-changed', () => this._onChanged());
+        // Enter in the title goes to the body.
+        this.title.clutter_text.connect('activate', () => this.focusBody(0));
         text.connect('text-changed', () => this._onChanged());
         text.connect('key-press-event', (_a, event) => this._onKey(event));
         text.connect('button-press-event', (_a, event) => this._onClick(event));
@@ -338,16 +340,26 @@ class TextEditor {
     setNote(note) {
         this._note = note;
         this._busy = true;
-        this.entry.text = note?.text ?? '';
+        const [first = '', ...rest] = (note?.text ?? '').split('\n');
+        this.title.text = first;
+        this.entry.text = rest.join('\n');
         this._busy = false;
-        this._style();
     }
 
+    /** A new note starts on its title; an existing one at the end of its body. */
     focus() {
+        if (!this.title.text) {
+            this.title.grab_key_focus();
+            return;
+        }
+        this.focusBody();
+    }
+
+    focusBody(position = -1) {
         this.entry.grab_key_focus();
         const text = this.entry.clutter_text;
-        text.set_cursor_position(-1);
-        text.set_selection_bound(-1);
+        text.set_cursor_position(position);
+        text.set_selection_bound(position);
     }
 
     _onChanged() {
@@ -366,22 +378,9 @@ class TextEditor {
             this._busy = false;
             value = replaced;
         }
-        this._note.text = value;
-        this._style();
+        const title = this.title.text.replace(/\n/g, ' ');
+        this._note.text = value ? `${title}\n${value}` : title;
         this.onChanged?.();
-    }
-
-    /** Bold, larger first line. */
-    _style() {
-        const value = this.entry.clutter_text.text;
-        const end = new TextEncoder().encode(value.split('\n')[0]).length;
-        try {
-            this.entry.clutter_text.attributes = end > 0
-                ? Pango.AttrList.from_string(`0 ${end} weight bold, 0 ${end} scale 1.25`)
-                : new Pango.AttrList();
-        } catch (e) {
-            console.debug(`Islet: note title style: ${e.message}`);
-        }
     }
 
     _lineAt(position) {
@@ -399,9 +398,15 @@ class TextEditor {
 
     _onKey(event) {
         const key = event.get_key_symbol();
+        const text = this.entry.clutter_text;
+        // Backspace at the very start goes back to the title.
+        if (key === Clutter.KEY_BackSpace && text.get_cursor_position() === 0 && text.get_selection_bound() <= 0) {
+            this.title.grab_key_focus();
+            this.title.clutter_text.set_cursor_position(-1);
+            return Clutter.EVENT_STOP;
+        }
         if (key !== Clutter.KEY_Return && key !== Clutter.KEY_KP_Enter)
             return Clutter.EVENT_PROPAGATE;
-        const text = this.entry.clutter_text;
         const {start, line} = this._lineAt(text.get_cursor_position());
         const match = line.match(new RegExp(`^(\\s*)(${BULLET}|${UNCHECKED}|${CHECKED}) `));
         if (!match)

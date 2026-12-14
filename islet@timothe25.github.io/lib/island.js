@@ -47,6 +47,7 @@ export const Island = GObject.registerClass({
         this._compact = null;
         this._banner = null;
         this._bannerSize = [0, 0];
+        this._openExtra = 0;
         this._grab = null;
 
         this._dateMenu = Main.panel.statusArea.dateMenu;
@@ -187,7 +188,7 @@ export const Island = GObject.registerClass({
         case State.OPEN: {
             const [ow, oh] = this._theme.openSize;
             const w = Math.min(ow * s, monitor.width - 16 * s);
-            const h = oh * s;
+            const h = (oh + this._openExtra) * s;
             return {x: clampX(w), y: clock.y, w, h, r: OPEN_RADIUS * s, a: 1, o: 1};
         }
         default:
@@ -296,8 +297,12 @@ export const Island = GObject.registerClass({
             } else if (layer.visible) {
                 layer.ease({opacity: 0, duration: 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                     onStopped: finished => {
-                        if (finished && this._state !== key)
-                            layer.visible = false;
+                        if (!finished || this._state === key)
+                            return;
+                        layer.visible = false;
+                        // A banner's content goes once it has faded out.
+                        if (layer === this._bannerLayer)
+                            this._clearBanner();
                     }});
             }
         }
@@ -370,20 +375,16 @@ export const Island = GObject.registerClass({
     hideBanner() {
         if (this._state === State.BANNER)
             this._go(this._compact ? State.COMPACT : State.IDLE);
+        else if (!this._bannerLayer.visible)
+            this._clearBanner();
+    }
+
+    _clearBanner() {
         const old = this._bannerLayer.get_child();
-        if (old) {
-            // Destroyed once faded out.
-            if (this._hideBannerId)
-                GLib.source_remove(this._hideBannerId);
-            this._hideBannerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
-                this._hideBannerId = 0;
-                if (this._bannerLayer.get_child() === old && this._state !== State.BANNER)
-                    this._bannerLayer.set_child(null);
-                if (!old.get_parent())
-                    old.destroy();
-                return GLib.SOURCE_REMOVE;
-            });
-        }
+        if (!old)
+            return;
+        this._bannerLayer.set_child(null);
+        old.destroy();
     }
 
     get bannerVisible() {
@@ -392,14 +393,25 @@ export const Island = GObject.registerClass({
 
     /** The open panel's content (set once). */
     setOpenContent(actor) {
-        const [ow, oh] = this._theme.openSize;
-        actor.set_size(ow * this.scale, oh * this.scale);
         this._openLayer.set_child(actor);
         this._openContent = actor;
-        this._theme.connectObject('changed', () => {
-            const [w, h] = this._theme.openSize;
-            actor.set_size(w * this.scale, h * this.scale);
-        }, this);
+        this._sizeOpenContent();
+        this._theme.connectObject('changed', () => this._sizeOpenContent(), this);
+    }
+
+    _sizeOpenContent() {
+        const [w, h] = this._theme.openSize;
+        this._openContent?.set_size(w * this.scale, (h + this._openExtra) * this.scale);
+    }
+
+    /** Some tabs (notes, Claude) want more room: the island grows while they show. */
+    setOpenExtra(extra) {
+        if (this._openExtra === extra)
+            return;
+        this._openExtra = extra;
+        this._sizeOpenContent();
+        if (this._state === State.OPEN)
+            this._spring.animateTo(this._target(State.OPEN), this._preset());
     }
 
     open() {
@@ -514,18 +526,20 @@ export const Island = GObject.registerClass({
     _onDestroy() {
         if (this._retargetId)
             GLib.source_remove(this._retargetId);
-        if (this._hideBannerId)
-            GLib.source_remove(this._hideBannerId);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
         }
         this._spring.destroy();
-        if (this._clock) {
+        // When GNOME itself shuts down, its clock may already be gone.
+        try {
             this._clock.opacity = 255;
             this._clock.disconnectObject(this);
+            this._dateMenu.remove_style_pseudo_class('hover');
+            this._dateMenu._clockDisplay?.remove_style_pseudo_class('hover');
+        } catch {
+            // Nothing left to restore.
         }
-        this._dateMenu?.remove_style_pseudo_class('hover');
         this._dateMenu?.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);

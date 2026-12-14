@@ -107,60 +107,60 @@ msgstr "Claude n’a pas répondu."
 msgid "Usage limit reached. Try again later."
 msgstr "Limite d’utilisation atteinte. Réessayez plus tard."
 
-#: islet@timothe25.github.io/lib/controller.js:454
-#: islet@timothe25.github.io/lib/controller.js:468
+#: islet@timothe25.github.io/lib/controller.js:460
+#: islet@timothe25.github.io/lib/controller.js:474
 msgid "Timer finished"
 msgstr "Minuteur terminé"
 
-#: islet@timothe25.github.io/lib/controller.js:464
+#: islet@timothe25.github.io/lib/controller.js:470
 #: islet@timothe25.github.io/lib/tabs/timer.js:43
 msgid "+1 min"
 msgstr "+1 min"
 
-#: islet@timothe25.github.io/lib/controller.js:468
+#: islet@timothe25.github.io/lib/controller.js:474
 msgid "Time’s up."
 msgstr "C’est l’heure."
 
-#: islet@timothe25.github.io/lib/controller.js:506
+#: islet@timothe25.github.io/lib/controller.js:512
 msgid "Low battery"
 msgstr "Batterie faible"
 
-#: islet@timothe25.github.io/lib/controller.js:506
+#: islet@timothe25.github.io/lib/controller.js:512
 #, javascript-format
 msgid "%d %% remaining"
 msgstr "%d %% restants"
 
-#: islet@timothe25.github.io/lib/controller.js:524
+#: islet@timothe25.github.io/lib/controller.js:530
 msgid "Connected"
 msgstr "Connecté"
 
-#: islet@timothe25.github.io/lib/controller.js:545
+#: islet@timothe25.github.io/lib/controller.js:551
 msgid "Screenshot saved"
 msgstr "Capture enregistrée"
 
-#: islet@timothe25.github.io/lib/controller.js:545
+#: islet@timothe25.github.io/lib/controller.js:551
 msgid "Recording saved"
 msgstr "Vidéo enregistrée"
 
-#: islet@timothe25.github.io/lib/controller.js:566
+#: islet@timothe25.github.io/lib/controller.js:572
 msgid "Claude could not finish"
 msgstr "Claude n’a pas pu terminer"
 
-#: islet@timothe25.github.io/lib/controller.js:566
+#: islet@timothe25.github.io/lib/controller.js:572
 msgid "Claude answered"
 msgstr "Claude a répondu"
 
-#: islet@timothe25.github.io/lib/controller.js:589
-#: islet@timothe25.github.io/lib/tabs/claude.js:315
+#: islet@timothe25.github.io/lib/controller.js:595
+#: islet@timothe25.github.io/lib/tabs/claude.js:311
 msgid "Deny"
 msgstr "Refuser"
 
-#: islet@timothe25.github.io/lib/controller.js:590
-#: islet@timothe25.github.io/lib/tabs/claude.js:317
+#: islet@timothe25.github.io/lib/controller.js:596
+#: islet@timothe25.github.io/lib/tabs/claude.js:313
 msgid "Allow"
 msgstr "Autoriser"
 
-#: islet@timothe25.github.io/lib/controller.js:607
+#: islet@timothe25.github.io/lib/controller.js:613
 msgid "Copied to the clipboard"
 msgstr "Copiée dans le presse-papiers"
 
@@ -297,11 +297,11 @@ msgid "Retry"
 msgstr "Réessayer"
 
 #: islet@timothe25.github.io/lib/tabs/claude.js:286
-#: islet@timothe25.github.io/lib/tabs/notes.js:606
+#: islet@timothe25.github.io/lib/tabs/notes.js:613
 msgid "Copy"
 msgstr "Copier"
 
-#: islet@timothe25.github.io/lib/tabs/claude.js:316
+#: islet@timothe25.github.io/lib/tabs/claude.js:312
 msgid "Always"
 msgstr "Toujours"
 
@@ -310,7 +310,7 @@ msgstr "Toujours"
 msgid "Volume"
 msgstr "Volume"
 
-#: islet@timothe25.github.io/lib/tabs/controls.js:46
+#: islet@timothe25.github.io/lib/tabs/controls.js:47
 msgid "Mute"
 msgstr "Couper le son"
 
@@ -449,52 +449,56 @@ msgid "Eraser"
 msgstr "Gomme"
 
 #: islet@timothe25.github.io/lib/tabs/notes.js:307
-msgid "Title\nWrite here… “- ” starts a list, “[] ” a checklist."
-msgstr "Titre\nÉcrivez ici… « - » lance une liste, « [] » une liste de cases."
+msgid "Title"
+msgstr "Titre"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:447
+#: islet@timothe25.github.io/lib/tabs/notes.js:309
+msgid "Write here… “- ” starts a list, “[] ” a checklist."
+msgstr "Écrivez ici… « - » lance une liste, « [] » une liste de cases."
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:451
 #: islet@timothe25.github.io/prefs.js:13
 msgid "Notes"
 msgstr "Notes"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:458
+#: islet@timothe25.github.io/lib/tabs/notes.js:462
 msgid "Note"
 msgstr "Note"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:459
-#: islet@timothe25.github.io/lib/tabs/notes.js:550
+#: islet@timothe25.github.io/lib/tabs/notes.js:463
+#: islet@timothe25.github.io/lib/tabs/notes.js:568
 msgid "Sketch"
 msgstr "Croquis"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:488
+#: islet@timothe25.github.io/lib/tabs/notes.js:506
 msgid "No notes yet"
 msgstr "Aucune note"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:551
+#: islet@timothe25.github.io/lib/tabs/notes.js:569
 msgid "New note"
 msgstr "Nouvelle note"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:572
+#: islet@timothe25.github.io/lib/tabs/notes.js:579
 msgid "Colour"
 msgstr "Couleur"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:589
+#: islet@timothe25.github.io/lib/tabs/notes.js:596
 msgid "Width"
 msgstr "Épaisseur"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:599
+#: islet@timothe25.github.io/lib/tabs/notes.js:606
 msgid "Undo"
 msgstr "Annuler"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:600
+#: islet@timothe25.github.io/lib/tabs/notes.js:607
 msgid "Redo"
 msgstr "Rétablir"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:607
+#: islet@timothe25.github.io/lib/tabs/notes.js:614
 msgid "Delete"
 msgstr "Supprimer"
 
-#: islet@timothe25.github.io/lib/tabs/notes.js:610
+#: islet@timothe25.github.io/lib/tabs/notes.js:617
 msgid "Undo Delete"
 msgstr "Annuler la suppression"
 
@@ -535,11 +539,11 @@ msgstr[1] "%d min"
 msgid "Resume"
 msgstr "Reprendre"
 
-#: islet@timothe25.github.io/lib/widgets.js:267
+#: islet@timothe25.github.io/lib/widgets.js:285
 msgid "now"
 msgstr "à l’instant"
 
-#: islet@timothe25.github.io/lib/widgets.js:269
+#: islet@timothe25.github.io/lib/widgets.js:287
 #, javascript-format
 msgid "%d min ago"
 msgstr "il y a %d min"
