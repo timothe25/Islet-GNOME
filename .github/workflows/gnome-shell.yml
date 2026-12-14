@@ -39,14 +39,13 @@ jobs:
       - name: Install GNOME Shell
         run: |
           if command -v dnf >/dev/null; then
-            dnf -y -q install gnome-shell mesa-dri-drivers dbus-daemon glib2 gettext procps-ng \
-              google-noto-sans-fonts cantarell-fonts glibc-langpack-fr >/dev/null
-            dnf -y -q install adwaita-sans-fonts >/dev/null 2>&1 || true
+            dnf -y -q install --skip-unavailable gnome-shell mesa-dri-drivers dbus-daemon glib2 gettext procps-ng \
+              python3-dbusmock google-noto-sans-fonts abattis-cantarell-fonts adwaita-sans-fonts glibc-langpack-fr >/dev/null
           else
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
             apt-get install -y -qq gnome-shell libgl1-mesa-dri dbus dbus-x11 libglib2.0-bin gettext \
-              fonts-cantarell locales procps >/dev/null
+              python3-dbusmock fonts-cantarell locales procps >/dev/null
             sed -i 's/# fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
           fi
           gnome-shell --version
@@ -54,7 +53,7 @@ jobs:
       - name: Build translations
         run: ./scripts/build-locale.sh
       - name: Run the island in a headless GNOME Shell
-        run: dbus-run-session -- ./tests/run-shell.sh "$GITHUB_WORKSPACE/shots"
+        run: ./tests/system-bus.sh dbus-run-session -- ./tests/run-shell.sh "$GITHUB_WORKSPACE/shots"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

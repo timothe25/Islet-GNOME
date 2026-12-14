@@ -6,3 +6,858 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: islet@timothe25.github.io/lib/claude.js:111
+msgid "Your Claude session expired. Sign in again."
+msgstr "Votre session Claude a expiré. Reconnectez-vous."
+
+#: islet@timothe25.github.io/lib/claude.js:113
+msgid "Claude could not finish."
+msgstr "Claude n’a pas pu terminer."
+
+#: islet@timothe25.github.io/lib/claude.js:145
+#: islet@timothe25.github.io/lib/claude.js:163
+#, javascript-format
+msgid "Read %s"
+msgstr "A lu %s"
+
+#: islet@timothe25.github.io/lib/claude.js:145
+#: islet@timothe25.github.io/lib/claude.js:163
+#, javascript-format
+msgid "Reading %s"
+msgstr "Lit %s"
+
+#: islet@timothe25.github.io/lib/claude.js:148
+#, javascript-format
+msgid "Edited %s"
+msgstr "A modifié %s"
+
+#: islet@timothe25.github.io/lib/claude.js:148
+#, javascript-format
+msgid "Editing %s"
+msgstr "Modifie %s"
+
+#: islet@timothe25.github.io/lib/claude.js:150
+#, javascript-format
+msgid "Wrote %s"
+msgstr "A créé %s"
+
+#: islet@timothe25.github.io/lib/claude.js:150
+#, javascript-format
+msgid "Writing %s"
+msgstr "Crée %s"
+
+#: islet@timothe25.github.io/lib/claude.js:157
+msgid "Searched for files"
+msgstr "A cherché des fichiers"
+
+#: islet@timothe25.github.io/lib/claude.js:157
+msgid "Looking for files"
+msgstr "Cherche des fichiers"
+
+#: islet@timothe25.github.io/lib/claude.js:159
+msgid "Searched in files"
+msgstr "A cherché dans les fichiers"
+
+#: islet@timothe25.github.io/lib/claude.js:159
+msgid "Searching in files"
+msgstr "Cherche dans les fichiers"
+
+#: islet@timothe25.github.io/lib/claude.js:161
+msgid "Searched the web"
+msgstr "A cherché sur le web"
+
+#: islet@timothe25.github.io/lib/claude.js:161
+msgid "Searching the web"
+msgstr "Cherche sur le web"
+
+#: islet@timothe25.github.io/lib/claude.js:176
+#, javascript-format
+msgid "Edit %s?"
+msgstr "Modifier %s ?"
+
+#: islet@timothe25.github.io/lib/claude.js:182
+#, javascript-format
+msgid "Create %s?"
+msgstr "Créer %s ?"
+
+#: islet@timothe25.github.io/lib/claude.js:188
+#, javascript-format
+msgid "%s?"
+msgstr "%s ?"
+
+#: islet@timothe25.github.io/lib/claude.js:188
+msgid "Run this command?"
+msgstr "Exécuter cette commande ?"
+
+#: islet@timothe25.github.io/lib/claude.js:194
+#, javascript-format
+msgid "Allow “%s”?"
+msgstr "Autoriser « %s » ?"
+
+#: islet@timothe25.github.io/lib/claude.js:313
+msgid "Could not start Claude Code."
+msgstr "Impossible de lancer Claude Code."
+
+#: islet@timothe25.github.io/lib/claude.js:474
+msgid "Claude did not answer."
+msgstr "Claude n’a pas répondu."
+
+#: islet@timothe25.github.io/lib/claude.js:556
+msgid "Usage limit reached. Try again later."
+msgstr "Limite d’utilisation atteinte. Réessayez plus tard."
+
+#: islet@timothe25.github.io/lib/controller.js:454
+#: islet@timothe25.github.io/lib/controller.js:468
+msgid "Timer finished"
+msgstr "Minuteur terminé"
+
+#: islet@timothe25.github.io/lib/controller.js:464
+#: islet@timothe25.github.io/lib/tabs/timer.js:43
+msgid "+1 min"
+msgstr "+1 min"
+
+#: islet@timothe25.github.io/lib/controller.js:468
+msgid "Time’s up."
+msgstr "C’est l’heure."
+
+#: islet@timothe25.github.io/lib/controller.js:506
+msgid "Low battery"
+msgstr "Batterie faible"
+
+#: islet@timothe25.github.io/lib/controller.js:506
+#, javascript-format
+msgid "%d %% remaining"
+msgstr "%d %% restants"
+
+#: islet@timothe25.github.io/lib/controller.js:524
+msgid "Connected"
+msgstr "Connecté"
+
+#: islet@timothe25.github.io/lib/controller.js:545
+msgid "Screenshot saved"
+msgstr "Capture enregistrée"
+
+#: islet@timothe25.github.io/lib/controller.js:545
+msgid "Recording saved"
+msgstr "Vidéo enregistrée"
+
+#: islet@timothe25.github.io/lib/controller.js:566
+msgid "Claude could not finish"
+msgstr "Claude n’a pas pu terminer"
+
+#: islet@timothe25.github.io/lib/controller.js:566
+msgid "Claude answered"
+msgstr "Claude a répondu"
+
+#: islet@timothe25.github.io/lib/controller.js:589
+#: islet@timothe25.github.io/lib/tabs/claude.js:315
+msgid "Deny"
+msgstr "Refuser"
+
+#: islet@timothe25.github.io/lib/controller.js:590
+#: islet@timothe25.github.io/lib/tabs/claude.js:317
+msgid "Allow"
+msgstr "Autoriser"
+
+#: islet@timothe25.github.io/lib/controller.js:607
+msgid "Copied to the clipboard"
+msgstr "Copiée dans le presse-papiers"
+
+#: islet@timothe25.github.io/lib/panel.js:28
+msgid "Islet Settings"
+msgstr "Réglages d’Islet"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:30
+#: islet@timothe25.github.io/prefs.js:17
+msgid "Capture"
+msgstr "Capture"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:37
+msgid "Screenshot"
+msgstr "Capture d’écran"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:37
+msgid "Screen, window or area"
+msgstr "Écran, fenêtre ou zone"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:38
+msgid "Record Screen"
+msgstr "Filmer l’écran"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:38
+msgid "Screen or area"
+msgstr "Écran ou zone"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:39
+#: islet@timothe25.github.io/prefs.js:105
+msgid "Eyedropper"
+msgstr "Pipette"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:39
+msgid "Copy any colour"
+msgstr "Copiez n’importe quelle couleur"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:47
+msgid "Last capture"
+msgstr "Dernière capture"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:50
+msgid "Open"
+msgstr "Ouvrir"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:51
+msgid "Show in Folder"
+msgstr "Afficher dans le dossier"
+
+#: islet@timothe25.github.io/lib/tabs/capture.js:58
+msgid "Tip: Print Screen opens the same tools from anywhere."
+msgstr "Astuce : la touche Impr. écran ouvre les mêmes outils depuis n’importe où."
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:54
+#: islet@timothe25.github.io/prefs.js:15 islet@timothe25.github.io/prefs.js:191
+#: islet@timothe25.github.io/prefs.js:196
+#: islet@timothe25.github.io/prefs.js:197
+msgid "Claude"
+msgstr "Claude"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:68
+msgid "New Conversation"
+msgstr "Nouvelle conversation"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:93
+msgid "Ask Claude…"
+msgstr "Demander à Claude…"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:96
+#: islet@timothe25.github.io/lib/tabs/claude.js:193
+msgid "Send"
+msgstr "Envoyer"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:117
+msgid "Claude’s working folder"
+msgstr "Dossier de travail de Claude"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:144
+msgid "Claude Code is not installed"
+msgstr "Claude Code n’est pas installé"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:145
+msgid "Install it in a terminal, then come back:"
+msgstr "Installez-le dans un terminal, puis revenez :"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:150
+msgid "Check Again"
+msgstr "Vérifier à nouveau"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:155
+msgid "Sign in to Claude"
+msgstr "Connectez-vous à Claude"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:156
+msgid "Use your Claude account; no API key needed."
+msgstr "Avec votre compte Claude, sans clé API."
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:157
+msgid "Sign In"
+msgstr "Se connecter"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:161
+msgid "Finish signing in in your browser"
+msgstr "Terminez la connexion dans votre navigateur"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:162
+#: islet@timothe25.github.io/lib/tabs/timer.js:45
+#: islet@timothe25.github.io/prefs.js:64
+msgid "Cancel"
+msgstr "Annuler"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:166
+msgid "Ask, or have it done"
+msgstr "Demandez, ou faites faire"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:167
+msgid "Claude reads files, searches the web, and edits or runs\nonly after your approval here."
+msgstr "Claude lit vos fichiers, cherche sur le web, et ne modifie\nou n’exécute qu’après votre accord, ici."
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:193
+msgid "Stop"
+msgstr "Arrêter"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:261
+msgid "Stopped"
+msgstr "Arrêté"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:264
+msgid "Thinking…"
+msgstr "Réfléchit…"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:282
+msgid "Retry"
+msgstr "Réessayer"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:286
+#: islet@timothe25.github.io/lib/tabs/notes.js:606
+msgid "Copy"
+msgstr "Copier"
+
+#: islet@timothe25.github.io/lib/tabs/claude.js:316
+msgid "Always"
+msgstr "Toujours"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:39
+#: islet@timothe25.github.io/prefs.js:185
+msgid "Volume"
+msgstr "Volume"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:46
+msgid "Mute"
+msgstr "Couper le son"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:89
+msgid "Muted"
+msgstr "Coupé"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:103
+#: islet@timothe25.github.io/prefs.js:186
+msgid "Brightness"
+msgstr "Luminosité"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:163
+msgid "Keyboard Brightness"
+msgstr "Rétroéclairage du clavier"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:226
+#: islet@timothe25.github.io/prefs.js:14
+msgid "Controls"
+msgstr "Contrôles"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:242
+msgid "Dark Style"
+msgstr "Style sombre"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:244
+msgid "Night Light"
+msgstr "Éclairage nocturne"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:254
+msgid "Copy colour"
+msgstr "Copier la couleur"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:273
+msgid "Pick a Colour"
+msgstr "Choisir une couleur"
+
+#: islet@timothe25.github.io/lib/tabs/controls.js:310
+msgid "No colour yet"
+msgstr "Aucune couleur"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:31
+msgid "Show the player"
+msgstr "Afficher le lecteur"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:51
+msgid "Position"
+msgstr "Position"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:67
+msgid "Previous"
+msgstr "Précédent"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:68
+#: islet@timothe25.github.io/lib/tabs/home.js:104
+msgid "Play"
+msgstr "Lecture"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:69
+msgid "Next"
+msgstr "Suivant"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:78
+msgid "Nothing playing"
+msgstr "Rien en lecture"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:79
+msgid "Play music in any app: it shows up here."
+msgstr "Lancez de la musique dans n’importe quelle app : elle s’affiche ici."
+
+#: islet@timothe25.github.io/lib/tabs/home.js:98
+msgid "Unknown title"
+msgstr "Titre inconnu"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:104
+#: islet@timothe25.github.io/lib/tabs/timer.js:44
+#: islet@timothe25.github.io/lib/tabs/timer.js:63
+msgid "Pause"
+msgstr "Pause"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:154
+msgid "Open GNOME calendar"
+msgstr "Ouvrir le calendrier de GNOME"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:177
+msgid "%A %e %B"
+msgstr "%A %e %B"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:204
+msgid "No calendar. Add an account in Settings › Online Accounts."
+msgstr "Aucun agenda. Ajoutez un compte dans Paramètres › Comptes en ligne."
+
+#: islet@timothe25.github.io/lib/tabs/home.js:208
+msgid "Nothing else today"
+msgstr "Plus rien aujourd’hui"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:217
+msgid "Event"
+msgstr "Événement"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:219
+msgid "All day"
+msgstr "Toute la journée"
+
+#: islet@timothe25.github.io/lib/tabs/home.js:236
+#: islet@timothe25.github.io/prefs.js:11
+msgid "Home"
+msgstr "Accueil"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:20
+msgid "Pen"
+msgstr "Stylo"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:21
+msgid "Highlighter"
+msgstr "Surligneur"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:22
+msgid "Line"
+msgstr "Ligne"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:23
+msgid "Arrow"
+msgstr "Flèche"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:24
+msgid "Rectangle"
+msgstr "Rectangle"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:25
+msgid "Ellipse"
+msgstr "Ellipse"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:26
+msgid "Eraser"
+msgstr "Gomme"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:307
+msgid "Title\nWrite here… “- ” starts a list, “[] ” a checklist."
+msgstr "Titre\nÉcrivez ici… « - » lance une liste, « [] » une liste de cases."
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:447
+#: islet@timothe25.github.io/prefs.js:13
+msgid "Notes"
+msgstr "Notes"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:458
+msgid "Note"
+msgstr "Note"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:459
+#: islet@timothe25.github.io/lib/tabs/notes.js:550
+msgid "Sketch"
+msgstr "Croquis"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:488
+msgid "No notes yet"
+msgstr "Aucune note"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:551
+msgid "New note"
+msgstr "Nouvelle note"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:572
+msgid "Colour"
+msgstr "Couleur"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:589
+msgid "Width"
+msgstr "Épaisseur"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:599
+msgid "Undo"
+msgstr "Annuler"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:600
+msgid "Redo"
+msgstr "Rétablir"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:607
+msgid "Delete"
+msgstr "Supprimer"
+
+#: islet@timothe25.github.io/lib/tabs/notes.js:610
+msgid "Undo Delete"
+msgstr "Annuler la suppression"
+
+#: islet@timothe25.github.io/lib/tabs/notifications.js:15
+#: islet@timothe25.github.io/prefs.js:12 islet@timothe25.github.io/prefs.js:189
+msgid "Notifications"
+msgstr "Notifications"
+
+#: islet@timothe25.github.io/lib/tabs/notifications.js:23
+msgid "Do Not Disturb"
+msgstr "Ne pas déranger"
+
+#: islet@timothe25.github.io/lib/tabs/notifications.js:28
+msgid "Clear All"
+msgstr "Tout effacer"
+
+#: islet@timothe25.github.io/lib/tabs/notifications.js:44
+msgid "No notifications"
+msgstr "Aucune notification"
+
+#: islet@timothe25.github.io/lib/tabs/notifications.js:104
+msgid "Dismiss"
+msgstr "Retirer"
+
+#: islet@timothe25.github.io/lib/tabs/timer.js:16
+#: islet@timothe25.github.io/prefs.js:16
+msgid "Timer"
+msgstr "Minuteur"
+
+#: islet@timothe25.github.io/lib/tabs/timer.js:36
+#, javascript-format
+msgid "%d min"
+msgid_plural "%d min"
+msgstr[0] "%d min"
+msgstr[1] "%d min"
+
+#: islet@timothe25.github.io/lib/tabs/timer.js:63
+msgid "Resume"
+msgstr "Reprendre"
+
+#: islet@timothe25.github.io/lib/widgets.js:267
+msgid "now"
+msgstr "à l’instant"
+
+#: islet@timothe25.github.io/lib/widgets.js:269
+#, javascript-format
+msgid "%d min ago"
+msgstr "il y a %d min"
+
+#: islet@timothe25.github.io/prefs.js:47
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: islet@timothe25.github.io/prefs.js:49
+msgid "Disable"
+msgstr "Désactiver"
+
+#: islet@timothe25.github.io/prefs.js:62
+msgid "Press the new shortcut, or Escape to cancel."
+msgstr "Appuyez sur le nouveau raccourci, ou Échap pour annuler."
+
+#: islet@timothe25.github.io/prefs.js:94
+msgid "General"
+msgstr "Général"
+
+#: islet@timothe25.github.io/prefs.js:95
+msgid "The Clock"
+msgstr "L’horloge"
+
+#: islet@timothe25.github.io/prefs.js:96
+msgid "Islet lives in GNOME’s clock: click it to open the island."
+msgstr "Islet vit dans l’horloge de GNOME : cliquez dessus pour ouvrir l’île."
+
+#: islet@timothe25.github.io/prefs.js:97
+msgid "Click on the clock"
+msgstr "Clic sur l’horloge"
+
+#: islet@timothe25.github.io/prefs.js:97
+msgid "A right-click always opens the other one"
+msgstr "Un clic droit ouvre toujours l’autre"
+
+#: islet@timothe25.github.io/prefs.js:98
+msgid "Opens the island"
+msgstr "Ouvre l’île"
+
+#: islet@timothe25.github.io/prefs.js:99
+msgid "Opens GNOME’s calendar"
+msgstr "Ouvre le calendrier de GNOME"
+
+#: islet@timothe25.github.io/prefs.js:103
+msgid "Keyboard Shortcuts"
+msgstr "Raccourcis clavier"
+
+#: islet@timothe25.github.io/prefs.js:104
+msgid "New quick note"
+msgstr "Nouvelle note rapide"
+
+#: islet@timothe25.github.io/prefs.js:106
+msgid "Open or close the island"
+msgstr "Ouvrir ou fermer l’île"
+
+#: islet@timothe25.github.io/prefs.js:109
+msgid "Instead of GNOME’s Pop-ups"
+msgstr "À la place des fenêtres de GNOME"
+
+#: islet@timothe25.github.io/prefs.js:110
+msgid "Volume and brightness"
+msgstr "Volume et luminosité"
+
+#: islet@timothe25.github.io/prefs.js:110
+msgid "Shown around the clock instead of the centre of the screen"
+msgstr "Autour de l’horloge plutôt qu’au centre de l’écran"
+
+#: islet@timothe25.github.io/prefs.js:111
+msgid "Notification banners"
+msgstr "Bannières de notification"
+
+#: islet@timothe25.github.io/prefs.js:111
+msgid "Dropped from the island instead of the top of the screen. Critical ones keep GNOME’s banner."
+msgstr "Elles tombent de l’île plutôt que du haut de l’écran. Les critiques gardent la bannière de GNOME."
+
+#: islet@timothe25.github.io/prefs.js:116
+msgid "Appearance"
+msgstr "Apparence"
+
+#: islet@timothe25.github.io/prefs.js:117
+msgid "Open Island"
+msgstr "Île ouverte"
+
+#: islet@timothe25.github.io/prefs.js:118
+msgid "Closed, the island is always black, like a camera housing."
+msgstr "Fermée, l’île reste toujours noire, comme le logement d’une caméra."
+
+#: islet@timothe25.github.io/prefs.js:119
+msgid "Style"
+msgstr "Style"
+
+#: islet@timothe25.github.io/prefs.js:120
+msgid "Follow GNOME"
+msgstr "Comme GNOME"
+
+#: islet@timothe25.github.io/prefs.js:120
+msgid "Dark"
+msgstr "Sombre"
+
+#: islet@timothe25.github.io/prefs.js:120
+msgid "Light"
+msgstr "Clair"
+
+#: islet@timothe25.github.io/prefs.js:122
+msgid "Accent colour"
+msgstr "Couleur d’accent"
+
+#: islet@timothe25.github.io/prefs.js:123
+msgid "Album artwork"
+msgstr "Pochette en cours"
+
+#: islet@timothe25.github.io/prefs.js:123
+msgid "GNOME accent colour"
+msgstr "Couleur d’accent de GNOME"
+
+#: islet@timothe25.github.io/prefs.js:123
+msgid "Blue"
+msgstr "Bleu"
+
+#: islet@timothe25.github.io/prefs.js:123
+msgid "Teal"
+msgstr "Turquoise"
+
+#: islet@timothe25.github.io/prefs.js:124
+msgid "Green"
+msgstr "Vert"
+
+#: islet@timothe25.github.io/prefs.js:124
+msgid "Yellow"
+msgstr "Jaune"
+
+#: islet@timothe25.github.io/prefs.js:124
+msgid "Orange"
+msgstr "Orange"
+
+#: islet@timothe25.github.io/prefs.js:124
+msgid "Red"
+msgstr "Rouge"
+
+#: islet@timothe25.github.io/prefs.js:125
+msgid "Pink"
+msgstr "Rose"
+
+#: islet@timothe25.github.io/prefs.js:125
+msgid "Purple"
+msgstr "Violet"
+
+#: islet@timothe25.github.io/prefs.js:125
+msgid "Slate"
+msgstr "Ardoise"
+
+#: islet@timothe25.github.io/prefs.js:127
+msgid "Size"
+msgstr "Taille"
+
+#: islet@timothe25.github.io/prefs.js:128
+msgid "Compact"
+msgstr "Compacte"
+
+#: islet@timothe25.github.io/prefs.js:128
+#: islet@timothe25.github.io/prefs.js:131
+msgid "Standard"
+msgstr "Standard"
+
+#: islet@timothe25.github.io/prefs.js:128
+msgid "Large"
+msgstr "Large"
+
+#: islet@timothe25.github.io/prefs.js:130
+msgid "Animations"
+msgstr "Animations"
+
+#: islet@timothe25.github.io/prefs.js:130
+msgid "GNOME’s “Reduce Animation” setting is respected"
+msgstr "Le réglage « Réduire les animations » de GNOME est respecté"
+
+#: islet@timothe25.github.io/prefs.js:131
+msgid "Gentle"
+msgstr "Douces"
+
+#: islet@timothe25.github.io/prefs.js:131
+msgid "Brisk"
+msgstr "Vives"
+
+#: islet@timothe25.github.io/prefs.js:136
+msgid "Tabs"
+msgstr "Onglets"
+
+#: islet@timothe25.github.io/prefs.js:136
+msgid "Reorder with the arrows; hide what you don’t use."
+msgstr "Réordonnez avec les flèches ; masquez ce qui ne vous sert pas."
+
+#: islet@timothe25.github.io/prefs.js:156
+msgid "Move up"
+msgstr "Monter"
+
+#: islet@timothe25.github.io/prefs.js:159
+msgid "Move down"
+msgstr "Descendre"
+
+#: islet@timothe25.github.io/prefs.js:181
+msgid "Activities"
+msgstr "Activités"
+
+#: islet@timothe25.github.io/prefs.js:182
+msgid "Around the Clock and in Banners"
+msgstr "Autour de l’horloge et en bannières"
+
+#: islet@timothe25.github.io/prefs.js:183
+msgid "Now playing"
+msgstr "Lecture en cours"
+
+#: islet@timothe25.github.io/prefs.js:183
+msgid "Artwork and equaliser while music plays (any MPRIS player)"
+msgstr "Pochette et égaliseur pendant la musique (tout lecteur MPRIS)"
+
+#: islet@timothe25.github.io/prefs.js:184
+msgid "New song"
+msgstr "Nouveau morceau"
+
+#: islet@timothe25.github.io/prefs.js:184
+msgid "Title and artist when the song changes"
+msgstr "Titre et artiste au changement de morceau"
+
+#: islet@timothe25.github.io/prefs.js:187
+msgid "Charging and low battery"
+msgstr "Recharge et batterie faible"
+
+#: islet@timothe25.github.io/prefs.js:188
+msgid "Bluetooth devices"
+msgstr "Appareils Bluetooth"
+
+#: islet@timothe25.github.io/prefs.js:188
+msgid "Headphones, speakers, keyboards and mice as they connect"
+msgstr "Casques, enceintes, claviers et souris à leur connexion"
+
+#: islet@timothe25.github.io/prefs.js:190
+msgid "Screenshots and recordings"
+msgstr "Captures et vidéos d’écran"
+
+#: islet@timothe25.github.io/prefs.js:191
+msgid "Working, answered, asking for permission"
+msgstr "Au travail, réponse, demande d’autorisation"
+
+#: islet@timothe25.github.io/prefs.js:198
+msgid "Islet uses Claude Code and your Claude account. Nothing is stored: conversations stay in memory."
+msgstr "Islet utilise Claude Code et votre compte Claude. Rien n’est enregistré : les conversations restent en mémoire."
+
+#: islet@timothe25.github.io/prefs.js:199
+msgid "Model"
+msgstr "Modèle"
+
+#: islet@timothe25.github.io/prefs.js:200
+msgid "Opus 5.5 — most capable"
+msgstr "Opus 5.5 — le plus capable"
+
+#: islet@timothe25.github.io/prefs.js:201
+msgid "Sonnet 5.5 — balanced"
+msgstr "Sonnet 5.5 — équilibré"
+
+#: islet@timothe25.github.io/prefs.js:202
+msgid "Haiku 5.5 — fastest"
+msgstr "Haiku 5.5 — le plus rapide"
+
+#: islet@timothe25.github.io/prefs.js:204
+msgid "Answers"
+msgstr "Réponses"
+
+#: islet@timothe25.github.io/prefs.js:205
+msgid "Quick"
+msgstr "Rapides"
+
+#: islet@timothe25.github.io/prefs.js:205
+msgid "Balanced"
+msgstr "Équilibrées"
+
+#: islet@timothe25.github.io/prefs.js:205
+msgid "Thorough"
+msgstr "Approfondies"
+
+#: islet@timothe25.github.io/prefs.js:207
+msgid "Actions"
+msgstr "Actions"
+
+#: islet@timothe25.github.io/prefs.js:207
+msgid "Commands always ask first"
+msgstr "Les commandes demandent toujours avant"
+
+#: islet@timothe25.github.io/prefs.js:208
+msgid "Ask before every action"
+msgstr "Demander avant chaque action"
+
+#: islet@timothe25.github.io/prefs.js:209
+msgid "Edit files without asking"
+msgstr "Modifier les fichiers sans demander"
+
+#: islet@timothe25.github.io/prefs.js:215
+msgid "About"
+msgstr "À propos"
+
+#: islet@timothe25.github.io/prefs.js:218
+#, javascript-format
+msgid "Version %s"
+msgstr "Version %s"
+
+#: islet@timothe25.github.io/prefs.js:226
+msgid "Website and source code"
+msgstr "Site et code source"
+
+#: islet@timothe25.github.io/prefs.js:227
+msgid "Report a problem"
+msgstr "Signaler un problème"
+
+#: islet@timothe25.github.io/prefs.js:229
+msgid "Privacy"
+msgstr "Confidentialité"
+
+#: islet@timothe25.github.io/prefs.js:230
+msgid "No telemetry, no account. Notes are saved on this computer only (~/.local/share/islet). Network: album artwork from the player’s own address, and Claude when you use it."
+msgstr "Aucune télémétrie, aucun compte. Les notes restent sur cet ordinateur (~/.local/share/islet). Réseau : les pochettes, depuis l’adresse fournie par le lecteur, et Claude quand vous l’utilisez."

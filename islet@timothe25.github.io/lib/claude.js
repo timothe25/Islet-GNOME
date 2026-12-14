@@ -185,7 +185,7 @@ function describePermission(tool, input, folder) {
         };
     case 'Bash':
         return {
-            title: input.description ? `${input.description} ?` : _('Run this command?'),
+            title: input.description ? _('%s?').format(input.description) : _('Run this command?'),
             detail: '',
             preview: String(input.command ?? ''),
         };

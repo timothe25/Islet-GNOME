@@ -266,7 +266,7 @@ export function relativeTime(datetime, _) {
     if (seconds < 60)
         return _('now');
     if (seconds < 3600)
-        return _('%d min').format(Math.floor(seconds / 60));
+        return _('%d min ago').format(Math.floor(seconds / 60));
     if (seconds < 86400)
         return datetime.format('%R');
     return datetime.format('%e %b').trim();
