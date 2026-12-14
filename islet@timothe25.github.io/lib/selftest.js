@@ -381,6 +381,8 @@ export async function run(controller, dir) {
             // The container's accessibility bus answers slowly: GTK would wait on it.
             launcher.setenv('GTK_A11Y', 'none', true);
             launcher.setenv('NO_AT_BRIDGE', '1', true);
+            launcher.setenv('GSK_RENDERER', 'cairo', true);
+            launcher.setenv('GDK_DISABLE', 'gl,vulkan', true);
             const libdir = GLib.getenv('ISLET_SHELL_LIBDIR');
             if (libdir) {
                 launcher.setenv('GI_TYPELIB_PATH', libdir, true);
