@@ -43,6 +43,20 @@ const RootIface = `<node>
 const PlayerProxy = Gio.DBusProxy.makeProxyWrapper(PlayerIface);
 const RootProxy = Gio.DBusProxy.makeProxyWrapper(RootIface);
 
+const MAX_LENGTH = 48 * 3600 * 1e6;
+
+/** A song's length in µs, or 0 when the player gives nothing usable (streams, bad values). */
+function sanitizeLength(value) {
+    const length = Number(value);
+    return Number.isFinite(length) && length > 0 && length < MAX_LENGTH ? length : 0;
+}
+
+function clampPosition(position, length) {
+    if (!Number.isFinite(position) || position < 0)
+        return 0;
+    return length > 0 ? Math.min(position, length) : Math.min(position, MAX_LENGTH);
+}
+
 /** One player on the bus. */
 class Player extends EventEmitter {
     constructor(busName, cancellable) {
@@ -109,10 +123,11 @@ class Player extends EventEmitter {
         return (this._player?.CanSeek ?? false) && this.length > 0;
     }
 
-    _sync(initial) {
+    _sync(initial, fresh = null) {
         if (!this._player)
             return;
-        const meta = this._player.Metadata ?? {};
+        // `fresh` comes straight from the player (GetAll); otherwise the proxy's cache.
+        const meta = fresh?.Metadata ?? this._player.Metadata ?? {};
         const get = key => meta[key]?.deepUnpack?.() ?? meta[key];
         const artist = get('xesam:artist');
         const before = `${this.trackId}|${this.title}|${this.artist}`;
@@ -121,8 +136,8 @@ class Player extends EventEmitter {
         this.album = String(get('xesam:album') ?? '');
         this.artUrl = String(get('mpris:artUrl') ?? '');
         this.trackId = String(get('mpris:trackid') ?? '');
-        this.length = Number(get('mpris:length') ?? 0);
-        const status = this._player.PlaybackStatus ?? 'Stopped';
+        this.length = sanitizeLength(get('mpris:length'));
+        const status = fresh?.PlaybackStatus ?? this._player.PlaybackStatus ?? 'Stopped';
         if (status !== this.status) {
             // Freeze the position where it is before the state changes.
             this._position = this.position;
@@ -150,6 +165,39 @@ class Player extends EventEmitter {
         return Math.min(base + elapsed, this.length || Infinity);
     }
 
+    /**
+     * Reads everything again from the player itself. Some players (browsers
+     * especially) don't always announce a new song: the island would show the
+     * previous one's length. Called when the island opens.
+     */
+    refresh() {
+        Gio.DBus.session.call(this.busName, PATH, 'org.freedesktop.DBus.Properties', 'GetAll',
+            new GLib.Variant('(s)', ['org.mpris.MediaPlayer2.Player']),
+            null, Gio.DBusCallFlags.NONE, 1000, null, (conn, res) => {
+                let props;
+                try {
+                    [props] = conn.call_finish(res).deepUnpack();
+                } catch {
+                    this.refreshPosition();
+                    return;
+                }
+                const fresh = {
+                    Metadata: props.Metadata?.deepUnpack?.() ?? null,
+                    PlaybackStatus: props.PlaybackStatus?.deepUnpack?.() ?? null,
+                };
+                if (fresh.Metadata)
+                    this._sync(false, fresh);
+                const position = props.Position?.deepUnpack?.();
+                if (Number.isFinite(Number(position))) {
+                    this._position = clampPosition(Number(position), this.length);
+                    this._positionAt = GLib.get_monotonic_time();
+                    this.emit('seeked');
+                } else {
+                    this.refreshPosition();
+                }
+            });
+    }
+
     /** Players don't signal position changes: ask (only while the island is open). */
     refreshPosition() {
         Gio.DBus.session.call(this.busName, PATH, 'org.freedesktop.DBus.Properties', 'Get',
@@ -157,7 +205,7 @@ class Player extends EventEmitter {
             null, Gio.DBusCallFlags.NONE, 1000, null, (conn, res) => {
                 try {
                     const [value] = conn.call_finish(res).deepUnpack();
-                    this._position = Number(value.deepUnpack());
+                    this._position = clampPosition(Number(value.deepUnpack()), this.length);
                     this._positionAt = GLib.get_monotonic_time();
                     this.emit('seeked');
                 } catch {

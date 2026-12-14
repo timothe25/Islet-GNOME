@@ -12,9 +12,10 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {Artwork, Equalizer, icon, iconButton, label, vertical} from '../widgets.js';
 
 function formatTime(us) {
-    const total = Math.max(0, Math.floor(us / 1e6));
-    const m = Math.floor(total / 60), s = total % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
+    const total = Math.max(0, Math.floor((Number(us) || 0) / 1e6));
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
 }
 
 class Player {
@@ -124,7 +125,8 @@ class Player {
     /** Position only advances while the island is open. */
     startTicking() {
         this.stopTicking();
-        this._media.current?.refreshPosition();
+        // Fresh from the player: title, length and position as they are now.
+        this._media.current?.refresh?.() ?? this._media.current?.refreshPosition();
         this._tick = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
             this._syncPosition();
             return GLib.SOURCE_CONTINUE;

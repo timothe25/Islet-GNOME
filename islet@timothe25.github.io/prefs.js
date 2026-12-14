@@ -119,6 +119,9 @@ export default class IsletPreferences extends ExtensionPreferences {
         look.add(comboRow(settings, 'theme', _('Style'), '', [
             ['auto', _('Follow GNOME')], ['dark', _('Dark')], ['light', _('Light')],
         ]));
+        look.add(comboRow(settings, 'material', _('Material'), _('Liquid Glass: the island bends and blurs what is behind it'), [
+            ['opaque', _('Opaque')], ['glass', _('Liquid Glass')],
+        ]));
         look.add(comboRow(settings, 'accent', _('Accent colour'), '', [
             ['artwork', _('Album artwork')], ['system', _('GNOME accent colour')], ['blue', _('Blue')], ['teal', _('Teal')],
             ['green', _('Green')], ['yellow', _('Yellow')], ['orange', _('Orange')], ['red', _('Red')],

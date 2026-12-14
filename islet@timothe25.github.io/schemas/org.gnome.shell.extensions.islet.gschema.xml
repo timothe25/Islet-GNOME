@@ -35,6 +35,11 @@
       <default>'artwork'</default>
       <summary>Accent colour</summary>
     </key>
+    <key name="material" type="s">
+      <choices><choice value="opaque"/><choice value="glass"/></choices>
+      <default>'opaque'</default>
+      <summary>Open island material</summary>
+    </key>
     <key name="island-size" type="s">
       <choices><choice value="compact"/><choice value="standard"/><choice value="large"/></choices>
       <default>'standard'</default>

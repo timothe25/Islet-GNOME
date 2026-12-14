@@ -36,7 +36,7 @@ export class Theme extends EventEmitter {
                 this.emit('changed');
         }, this);
         this._settings.connectObject('changed', (_s, key) => {
-            if (['theme', 'accent', 'island-size', 'animation-speed'].includes(key))
+            if (['theme', 'accent', 'island-size', 'animation-speed', 'material'].includes(key))
                 this.emit('changed');
         }, this);
     }
@@ -48,6 +48,11 @@ export class Theme extends EventEmitter {
         if (choice === 'light')
             return false;
         return this._interface.get_string('color-scheme') !== 'prefer-light';
+    }
+
+    /** Liquid Glass instead of the opaque material. */
+    get glass() {
+        return this._settings.get_string('material') === 'glass';
     }
 
     get colors() {

@@ -130,6 +130,12 @@ class Player(dbus.service.Object):
         self.log(f'SetPosition {position}')
         self.Seeked(dbus.Int64(position))
 
+    @dbus.service.method(PLAYER)
+    def IsletSilentNext(self):
+        """Changes the song without telling anyone, like some browsers do."""
+        self.track += 1
+        self.position = 42_000_000
+
     @dbus.service.method(ROOT)
     def Raise(self):
         pass

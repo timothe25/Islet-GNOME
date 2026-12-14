@@ -81,7 +81,8 @@ export async function run(controller, dir) {
         log.push(message);
         console.log(`Islet selftest: ${message}`);
     };
-    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    const scaleOf = () => St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    let scale = scaleOf();
     const monitor = Main.layoutManager.primaryMonitor;
 
     const shot = async (name, height = 140) => {
@@ -109,9 +110,14 @@ export async function run(controller, dir) {
     };
 
     try {
+        // HiDPI run (README screenshots): the whole shell drawn at twice the size.
+        const wanted = Number(GLib.getenv('ISLET_SCALE') || 1);
+        if (wanted > 1)
+            St.ThemeContext.get_for_stage(global.stage).scale_factor = wanted;
         await wait(2500);
         Main.overview.hide();
         await wait(1200);
+        scale = scaleOf();
         note(`GNOME Shell ${Config.PACKAGE_VERSION}, scale ${scale}, monitor ${monitor.width}x${monitor.height}`);
         note(`language ${GLib.get_language_names().join(',')}: “Home” → “${_('Home')}”, ` +
             `locale dir ${GLib.file_test(`${controller._extension.path}/locale/fr/LC_MESSAGES/islet.mo`, GLib.FileTest.EXISTS)}, ` +
@@ -275,6 +281,17 @@ export async function run(controller, dir) {
                 /^\d+:\d\d$/.test(home._elapsed.text) && /^\d+:\d\d$/.test(home._duration.text));
             if (media.current.status !== 'Playing')
                 await clickActor(home._play);
+
+            // A song change the player doesn't announce: opening the island reads it again.
+            controller.island.close();
+            await wait(400);
+            Gio.DBus.session.call(media.current.busName, '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player',
+                'IsletSilentNext', null, null, Gio.DBusCallFlags.NONE, -1, null, null);
+            await wait(400);
+            controller.open('home');
+            await waitFor(() => home._duration.text === '5:30', 3000);
+            expect(`opening the island shows the real song (“${media.current.title}”, ${home._elapsed.text} / ${home._duration.text})`,
+                home._duration.text === '5:30' && /^0:4\d$/.test(home._elapsed.text));
 
             controller.open('timer');
             await wait(700);
@@ -448,7 +465,62 @@ export async function run(controller, dir) {
             await wait(500);
         });
 
-        // Volume OSD (routed to the island).
+        // Liquid Glass, over a colourful window.
+        await step('glass', async () => {
+            const backdrop = new St.BoxLayout({style_class: 'islet-test-backdrop', ...{x: monitor.x + (monitor.width - 1100 * scale) / 2, y: monitor.y},
+                width: 1100 * scale, height: 520 * scale});
+            backdrop.set_style(`background-gradient-direction: horizontal; background-gradient-start: #ff5f6d; background-gradient-end: #2193b0;`);
+            const colors = ['#ffd200', '#00c9a7', '#845ec2', '#ff6f91', '#ffc75f', '#f9f871'];
+            for (let i = 0; i < 6; i++) {
+                const stripe = new St.Widget({width: 140 * scale, height: 520 * scale});
+                stripe.set_style(`background-color: ${colors[i]}; margin-left: ${40 * scale}px;`);
+                stripe.rotation_angle_z = 0;
+                backdrop.add_child(stripe);
+            }
+            const words = new St.Label({text: 'Liquid Glass', x: 120 * scale, y: 160 * scale});
+            words.set_style(`font-size: ${64 * scale}px; font-weight: 800; color: white;`);
+            const group = new St.Widget({x: 0, y: 0});
+            group.add_child(backdrop);
+            group.add_child(words);
+            words.set_position(backdrop.x + 300 * scale, 150 * scale);
+            global.window_group.add_child(group);
+            controller._settings.set_string('material', 'glass');
+            await wait(600);
+            const island = controller.island;
+            expect('Liquid Glass is available', island._glass.available);
+            controller.open('home');
+            await wait(1300);
+            expect(`the glass shows (${island._glass.actor.width}×${island._glass.actor.height}, opacity ${island._glass.actor.opacity})`,
+                island._glass.actor.visible && island._glass.actor.opacity > 200);
+            await shot('15-glass-home', 340);
+            const [gx, gy] = island.get_transformed_position();
+            const [gw, gh] = island.get_transformed_size();
+            pointer.notify_absolute_motion(t(), gx + gw - 30 * scale, gy + gh - 30 * scale);
+            await wait(700);
+            await shot('15b-glass-light-follows', 340);
+            controller.open('notes');
+            await wait(900);
+            await shot('15c-glass-notes', 430);
+            controller._settings.set_string('theme', 'light');
+            controller.open('home');
+            await wait(900);
+            await shot('16-glass-light-theme', 340);
+            controller._settings.reset('theme');
+            island.close();
+            await wait(800);
+            controller._bluetoothBanner({name: 'AirPods Pro', icon: 'audio-headphones-symbolic', battery: 92});
+            await wait(1000);
+            await shot('17-glass-banner', 110);
+            controller._dismissBanner();
+            await wait(800);
+            expect('no glass left once closed', !island._glass.actor.visible);
+            controller._settings.reset('material');
+            group.destroy();
+            pointer.notify_absolute_motion(t(), monitor.x + 300, monitor.y + 600);
+            await wait(300);
+        });
+
+                // Volume OSD (routed to the island).
         await step('osd', async () => {
             await wait(600);
             const icon = Gio.ThemedIcon.new('audio-volume-medium-symbolic');

@@ -13,10 +13,12 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Shell from 'gi://Shell';
+import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Spring, Presets, mixColor, cssColor} from './spring.js';
+import {Glass} from './glass.js';
 import {Palette} from './theme.js';
 import {setPointerCursor} from './widgets.js';
 
@@ -64,6 +66,9 @@ export const Island = GObject.registerClass({
         // The shape is drawn by its own childless widget: restyling it on every
         // frame of an animation then costs nothing to the content above.
         this._bg = new St.Widget({style_class: 'islet-bg'});
+        // Liquid Glass (optional): the slab under the shape, morphing with it.
+        this._glass = new Glass();
+        this.add_child(this._glass.actor);
         this.add_child(this._bg);
 
         // Layers, cross-faded between states.
@@ -80,7 +85,8 @@ export const Island = GObject.registerClass({
         for (const layer of [this._compactLayer, this._bannerLayer, this._openLayer])
             this.add_child(layer);
 
-        this._spring = new Spring(this, {x: 0, y: 0, w: 0, h: 0, r: 0, a: 0, o: 0}, v => this._apply(v));
+        // g: how much of the island is glass (0 for the black pill, 1 open or as a banner).
+        this._spring = new Spring(this, {x: 0, y: 0, w: 0, h: 0, r: 0, a: 0, o: 0, g: 0}, v => this._apply(v));
 
         // One chrome actor holds the island, its shadow and, while open, a
         // transparent catcher under it: a click anywhere else closes the island.
@@ -112,7 +118,10 @@ export const Island = GObject.registerClass({
         }
         Main.layoutManager.connectObject('monitors-changed', () => this._retargetSoon(), this);
         St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', () => this._retargetSoon(), this);
+        this._glassOn = theme.glass && this._glass.available;
         theme.connectObject('changed', () => {
+            this._glassOn = theme.glass && this._glass.available;
+            this._syncGlassRefresh();
             this._syncLight();
             this._retarget();
         }, this);
@@ -196,24 +205,24 @@ export const Island = GObject.registerClass({
         switch (state) {
         case State.COMPACT: {
             const w = this._compactWidth(clock);
-            return {x: clampX(w), y: clock.y, w, h: clock.h, r: clock.h / 2, a: 1, o: 0};
+            return {x: clampX(w), y: clock.y, w, h: clock.h, r: clock.h / 2, a: 1, o: 0, g: 0};
         }
         case State.BANNER: {
             const [bw, bh] = this._bannerSize;
             const w = Math.max(bw * s, clock.w);
             const h = bh * s;
-            return {x: clampX(w), y: clock.y, w, h, r: BANNER_RADIUS * s, a: 1, o: 0};
+            return {x: clampX(w), y: clock.y, w, h, r: BANNER_RADIUS * s, a: 1, o: 0, g: this._glassOn ? 1 : 0};
         }
         case State.OPEN: {
             const [ow, oh] = this._theme.openSize;
             const w = Math.min(ow * s, monitor.width - 16 * s);
             const h = (oh + this._openExtra) * s;
-            return {x: clampX(w), y: clock.y, w, h, r: OPEN_RADIUS * s, a: 1, o: 1};
+            return {x: clampX(w), y: clock.y, w, h, r: OPEN_RADIUS * s, a: 1, o: 1, g: this._glassOn ? 1 : 0};
         }
         default: {
             // Hovered, the idle island shows itself: a black pill around the clock.
             const w = clock.w + (this._peek ? 16 * s : 0);
-            return {x: clampX(w), y: clock.y, w, h: clock.h, r: clock.h / 2, a: this._peek ? 1 : 0, o: 0};
+            return {x: clampX(w), y: clock.y, w, h: clock.h, r: clock.h / 2, a: this._peek ? 1 : 0, o: 0, g: 0};
         }
         }
     }
@@ -250,7 +259,7 @@ export const Island = GObject.registerClass({
         return Presets[this._theme.springPreset] ?? Presets.standard;
     }
 
-    _apply({x, y, w, h, r, a, o}) {
+    _apply({x, y, w, h, r, a, o, g = 0}) {
         const ix = Math.round(x), iy = Math.round(y);
         const width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h));
         this.set_position(ix, iy);
@@ -258,13 +267,15 @@ export const Island = GObject.registerClass({
 
         const colors = this._theme.colors;
         const bg = mixColor(Palette.pill, colors.bg, o);
-        bg[3] = a;
+        // Where the island is glass, the glass paints it: the flat colour steps back.
+        bg[3] = a * (1 - g);
         // A hairline: the closed pill stays readable on a black top bar.
-        const closedEdge = 0.1 * a * (1 - o);
+        const closedEdge = 0.1 * a * (1 - o) * (1 - g);
         const border = this._theme.dark || o < 0.5
-            ? `rgba(255,255,255,${(closedEdge + 0.07 * o).toFixed(3)})`
-            : `rgba(0,0,0,${(0.08 * o).toFixed(3)})`;
+            ? `rgba(255,255,255,${(closedEdge + 0.07 * o * (1 - g)).toFixed(3)})`
+            : `rgba(0,0,0,${(0.08 * o * (1 - g)).toFixed(3)})`;
         this._bg.set_size(width, height);
+        this._applyGlass(ix, iy, width, height, r, g);
         this._bg.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${a > 0.01 ? 1 : 0}px solid ${border};`);
 
         // Content stays where it will end up on screen while the shape moves
@@ -298,6 +309,107 @@ export const Island = GObject.registerClass({
         } else if (this._shadow.visible) {
             this._shadow.opacity = 0;
             this._shadow.visible = false;
+        }
+    }
+
+    // MARK: Liquid Glass
+
+    /** Shapes the glass with the island, and keeps its background still on screen. */
+    _applyGlass(ix, iy, width, height, r, g) {
+        if (!this._glassOn && g < 0.004) {
+            if (this._glass.actor.visible)
+                this._glass.update({width, height, radius: r, scale: this.scale, dark: true, alpha: 0});
+            return;
+        }
+        this._glass.actor.set_position(0, 0);
+        this._glass.actor.set_size(width, height);
+        if (this._glassRect)
+            this._glass.placeBackground(this._glassRect.x - ix, this._glassRect.y - iy);
+        // Banners stay dark (white text); the open island follows the theme.
+        const dark = this._state === State.BANNER || this._theme.dark;
+        this._glass.update({width, height, radius: r, scale: this.scale, dark, alpha: g});
+    }
+
+    /**
+     * Captures what's under the island, the island itself hidden for that
+     * instant (no frame is drawn in between: nothing flickers). Downscaled: the
+     * shader blurs it anyway.
+     */
+    _captureBackground() {
+        if (!this._glassOn || !this.get_stage())
+            return;
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor)
+            return;
+        const s = this.scale;
+        const targets = [this._layerTargets[State.OPEN], this._layerTargets[State.BANNER], this._target(this._state)]
+            .filter(Boolean);
+        const margin = 24 * s;
+        const left = Math.max(monitor.x, Math.min(...targets.map(t => t.x)) - margin);
+        const top = Math.max(monitor.y, Math.min(...targets.map(t => t.y)) - margin);
+        const right = Math.min(monitor.x + monitor.width, Math.max(...targets.map(t => t.x + t.w)) + margin);
+        const bottom = Math.min(monitor.y + monitor.height, Math.max(...targets.map(t => t.y + t.h)) + margin);
+        const rect = new Mtk.Rectangle({x: Math.round(left), y: Math.round(top),
+            width: Math.round(right - left), height: Math.round(bottom - top)});
+        if (rect.width < 2 || rect.height < 2)
+            return;
+        const stage = global.stage;
+        let content = null;
+        const opacity = this._root.opacity;
+        this._root.opacity = 0;
+        try {
+            const [, , , full] = stage.get_capture_final_size(rect);
+            const scale = Math.max(0.2, (full || 1) * 0.4);
+            try {
+                content = stage.paint_to_content(rect, scale, null, Clutter.PaintFlag.NO_CURSORS);
+            } catch {
+                content = stage.paint_to_content(rect, scale, Clutter.PaintFlag.NO_CURSORS);
+            }
+        } catch (e) {
+            console.warn(`Islet: background capture failed: ${e.message}`);
+        } finally {
+            this._root.opacity = opacity;
+        }
+        if (!content)
+            return;
+        this._glassRect = {x: rect.x, y: rect.y};
+        const [ix, iy] = [this.x, this.y];
+        this._glass.setBackground(content, rect.x - ix, rect.y - iy, rect.width, rect.height);
+    }
+
+    /** While the island is glass, its background follows what's behind (a few times a second). */
+    _syncGlassRefresh() {
+        const glassy = this._glassOn && (this._state === State.OPEN || this._state === State.BANNER);
+        if (glassy && !this._glassRefreshId) {
+            this._captureBackground();
+            this._glassRefreshId = GLib.timeout_add(GLib.PRIORITY_LOW, 500, () => {
+                this._captureBackground();
+                return GLib.SOURCE_CONTINUE;
+            });
+        } else if (glassy) {
+            // New state, new extent: capture again now.
+            this._captureBackground();
+        } else if (!glassy && this._glassRefreshId) {
+            GLib.source_remove(this._glassRefreshId);
+            this._glassRefreshId = 0;
+        }
+    }
+
+    /** The glass's highlight leans towards the pointer. */
+    _leanGlass(event) {
+        if (!this._glassOn || this._state !== State.OPEN)
+            return;
+        const [px, py] = event.get_coords();
+        const [ix, iy] = this.get_transformed_position();
+        const [iw, ih] = this.get_transformed_size();
+        this._glass.leanTowards(((px - ix) / iw - 0.5) * 2, ((py - iy) / ih - 0.5) * 2);
+        if (!this._lightId) {
+            this._lightId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+                if (this._glass.stepLight())
+                    return GLib.SOURCE_CONTINUE;
+                this._lightId = 0;
+                return GLib.SOURCE_REMOVE;
+            });
         }
     }
 
@@ -361,7 +473,9 @@ export const Island = GObject.registerClass({
             }
         }
         this._syncClock();
-        this._spring.animateTo(this._target(state), this._preset());
+        const target = this._target(state);
+        this._syncGlassRefresh();
+        this._spring.animateTo(target, this._preset());
         // Place the layers for the new state before the next frame is drawn:
         // a layer shown now must not appear one frame where the old state had it.
         this._apply(this._spring.values);
@@ -515,6 +629,8 @@ export const Island = GObject.registerClass({
     }
 
     _onCaptured(event) {
+        if (event.type() === Clutter.EventType.MOTION)
+            this._leanGlass(event);
         if (this.debug && event.type() === Clutter.EventType.KEY_PRESS)
             console.log(`Islet selftest: key ${event.get_key_symbol()} reached the island (${this._state})`);
         if (event.type() === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape &&
@@ -631,6 +747,10 @@ export const Island = GObject.registerClass({
             GLib.source_remove(this._retargetId);
         if (this._leaveId)
             GLib.source_remove(this._leaveId);
+        if (this._glassRefreshId)
+            GLib.source_remove(this._glassRefreshId);
+        if (this._lightId)
+            GLib.source_remove(this._lightId);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;

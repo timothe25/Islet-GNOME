@@ -33,6 +33,8 @@ jobs:
           - {gnome: '49', image: 'fedora:43'}
           - {gnome: '50', image: 'ubuntu:26.04'}
           - {gnome: 'latest', image: 'fedora:latest'}
+          # Sharp screenshots for the README: the same run at twice the resolution.
+          - {gnome: '48-hidpi', image: 'debian:trixie', monitor: '3200x1800', scale: '2'}
     container:
       image: ${{ matrix.image }}
       options: --privileged
@@ -55,6 +57,9 @@ jobs:
       - name: Build translations
         run: ./scripts/build-locale.sh
       - name: Run the island in a headless GNOME Shell
+        env:
+          ISLET_MONITOR: ${{ matrix.monitor || '1600x900' }}
+          ISLET_SCALE: ${{ matrix.scale || '1' }}
         run: ./tests/system-bus.sh dbus-run-session -- ./tests/run-shell.sh "$GITHUB_WORKSPACE/shots"
       - uses: actions/upload-artifact@v4
         if: always()

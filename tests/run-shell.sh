@@ -36,7 +36,7 @@ gsettings set org.gnome.shell enabled-extensions "['$UUID']"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
 gsettings set org.gnome.desktop.interface clock-show-weekday true || true
 
-ARGS=(--headless --virtual-monitor 1600x900)
+ARGS=(--headless --virtual-monitor "${ISLET_MONITOR:-1600x900}")
 HELP="$(gnome-shell --help 2>&1)"
 grep -q -- '--wayland' <<<"$HELP" && ARGS+=(--wayland)
 grep -q -- '--no-x11' <<<"$HELP" && ARGS+=(--no-x11)
@@ -52,7 +52,7 @@ STATUS=$?
 kill "$MPRIS_PID" 2>/dev/null || true
 echo "gnome-shell exited with $STATUS"
 
-grep -E "Islet|islet|JS ERROR|JS WARNING|Extension .* had error|TypeError|ReferenceError|SyntaxError" "$OUT/shell.log" | grep -v "selftest: shot" | head -200 > "$OUT/errors.txt" || true
+grep -E "Islet|islet|JS ERROR|JS WARNING|Extension .* had error|TypeError|ReferenceError|SyntaxError|[Ss]hader|GLSL" "$OUT/shell.log" | grep -v "selftest: shot" | head -200 > "$OUT/errors.txt" || true
 cat "$OUT/selftest.log" 2>/dev/null
 echo "---- relevant shell log ----"
 cat "$OUT/errors.txt"
@@ -62,7 +62,7 @@ if [ ! -f "$OUT/done" ]; then
   tail -80 "$OUT/shell.log"
   exit 1
 fi
-if grep -qE "FAILED|JS ERROR|had error" "$OUT/selftest.log" "$OUT/errors.txt"; then
+if grep -qE "FAILED|JS ERROR|had error|[Ss]hader compilation failed|failed to (compile|link)" "$OUT/selftest.log" "$OUT/errors.txt"; then
   echo "Errors found"
   exit 1
 fi
