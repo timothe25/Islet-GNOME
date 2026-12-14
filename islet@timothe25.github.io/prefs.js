@@ -215,7 +215,7 @@ export default class IsletPreferences extends ExtensionPreferences {
         const about = new Adw.PreferencesPage({title: _('About'), icon_name: 'help-about-symbolic'});
         const info = new Adw.PreferencesGroup();
         const meta = this.metadata;
-        const header = new Adw.ActionRow({title: 'Islet', subtitle: _('Version %s').format(meta['version-name'] ?? meta.version ?? '')});
+        const header = new Adw.ActionRow({title: 'Islet', subtitle: _('Version %s').replace('%s', meta['version-name'] ?? String(meta.version ?? ''))});
         info.add(header);
         const link = (title, url) => {
             const row = new Adw.ActionRow({title, activatable: true});
