@@ -22,13 +22,11 @@ export GSETTINGS_BACKEND=keyfile
 export ISLET_SELFTEST="$OUT"
 export ISLET_REPO="$ROOT"
 # The Extensions app's resource holds the base class of extension preferences.
-ISLET_PREFS_RESOURCE=""
-for f in /usr/share/gnome-shell/*.gresource /usr/lib*/gnome-shell/*.gresource; do
-  [ -f "$f" ] || continue
-  if gresource list "$f" 2>/dev/null | grep -q 'Shell/Extensions/js/extensions/prefs.js'; then
-    ISLET_PREFS_RESOURCE="$f"; break
-  fi
-done
+ISLET_PREFS_RESOURCE="$(ls /usr/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource 2>/dev/null || true)"
+# The extensions service needs GNOME Shell's private typelibs (Shew).
+ISLET_SHELL_LIBDIR="$(dirname "$(find /usr/lib /usr/lib64 -name 'Shew-*.typelib' 2>/dev/null | head -1)" 2>/dev/null || true)"
+export ISLET_SHELL_LIBDIR
+echo "Shell private libraries: ${ISLET_SHELL_LIBDIR:-none}"
 export ISLET_PREFS_RESOURCE
 echo "Extensions app resource: ${ISLET_PREFS_RESOURCE:-none}"
 export LANG="${LANG:-fr_FR.UTF-8}"

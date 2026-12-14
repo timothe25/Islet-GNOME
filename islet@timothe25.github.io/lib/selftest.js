@@ -376,6 +376,11 @@ export async function run(controller, dir) {
             const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE});
             launcher.setenv('WAYLAND_DISPLAY', global.context?.get_wayland_compositor?.()?.get_display_name?.() ?? 'wayland-0', true);
             launcher.setenv('GDK_BACKEND', 'wayland', true);
+            const libdir = GLib.getenv('ISLET_SHELL_LIBDIR');
+            if (libdir) {
+                launcher.setenv('GI_TYPELIB_PATH', libdir, true);
+                launcher.setenv('LD_LIBRARY_PATH', `${libdir}:${GLib.path_get_dirname(libdir)}`, true);
+            }
             const proc = launcher.spawnv(['gjs', '-m', `${repo}/tests/prefs-run.js`, controller._extension.path, dir, resource]);
             const [, output] = await new Promise(resolve => proc.communicate_utf8_async(null, null, (p, res) => resolve(p.communicate_utf8_finish(res))));
             for (const line of (output ?? '').trim().split('\n'))

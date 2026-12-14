@@ -233,8 +233,10 @@ class IsletLevelBar extends St.Widget {
         this._value = Math.max(0, Math.min(1, v));
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const target = Math.round(this._width * scale * Math.min(1, this._value));
-        if (this._fill.width === target)
+        // Reading the width of an actor off stage would ask St for its style.
+        if (this._target === target)
             return;
+        this._target = target;
         this._fill.remove_all_transitions();
         if (this._fill.mapped)
             this._fill.ease({width: target, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
