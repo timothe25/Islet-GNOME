@@ -303,7 +303,7 @@ const Canvas = GObject.registerClass({
 /** The text editor: multi-line entry with a bold title line, bullets and checkboxes. */
 class TextEditor {
     constructor() {
-        this.entry = new St.Entry({style_class: 'islet-note-entry', can_focus: true, x_expand: true, y_expand: true,
+        this.entry = new St.Entry({style_class: 'islet-note-entry', can_focus: true, x_expand: true,
             hint_text: _('Title\nWrite here… “- ” starts a list, “[] ” a checklist.')});
         const text = this.entry.clutter_text;
         text.single_line_mode = false;
@@ -313,8 +313,16 @@ class TextEditor {
         text.y_align = Clutter.ActorAlign.START;
         this.scroll = new St.ScrollView({style_class: 'islet-scroll islet-note-scroll', x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true});
-        const box = new St.BoxLayout({...vertical(), x_expand: true});
+        const box = new St.BoxLayout({...vertical(), x_expand: true, y_expand: true, reactive: true});
         box.add_child(this.entry);
+        // A click under the text puts the cursor at its end.
+        box.connect('button-press-event', (_a, event) => {
+            if (global.stage.get_event_actor?.(event) === box || event.get_source?.() === box) {
+                this.focus();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
         if (this.scroll.set_child)
             this.scroll.set_child(box);
         else
@@ -365,23 +373,14 @@ class TextEditor {
 
     /** Bold, larger first line. */
     _style() {
+        const value = this.entry.clutter_text.text;
+        const end = new TextEncoder().encode(value.split('\n')[0]).length;
         try {
-            const value = this.entry.clutter_text.text;
-            const end = new TextEncoder().encode(value.split('\n')[0]).length;
-            const attrs = new Pango.AttrList();
-            if (end > 0) {
-                const weight = Pango.attr_weight_new(Pango.Weight.BOLD);
-                weight.start_index = 0;
-                weight.end_index = end;
-                attrs.insert(weight);
-                const scale = Pango.attr_scale_new(1.2);
-                scale.start_index = 0;
-                scale.end_index = end;
-                attrs.insert(scale);
-            }
-            this.entry.clutter_text.attributes = attrs;
-        } catch {
-            // Plain text then.
+            this.entry.clutter_text.attributes = end > 0
+                ? Pango.AttrList.from_string(`0 ${end} weight bold, 0 ${end} scale 1.25`)
+                : new Pango.AttrList();
+        } catch (e) {
+            console.debug(`Islet: note title style: ${e.message}`);
         }
     }
 
@@ -472,16 +471,30 @@ export class NotesTab {
         this.actor.add_child(sidebar);
 
         // Editor.
-        this._editorBox = new St.BoxLayout({...vertical(), x_expand: true, y_expand: true, style_class: 'islet-note-editor'});
+        this._editorBox = new St.BoxLayout({...vertical(), x_expand: true, y_expand: true, style_class: 'islet-note-editor',
+            clip_to_allocation: true});
         this._toolbar = new St.BoxLayout({style_class: 'islet-note-toolbar', x_expand: true});
         this._editorBox.add_child(this._toolbar);
         this._stack = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true});
         this._text = new TextEditor();
         this._text.onChanged = () => this._store.changed(this._note);
-        this._canvasFrame = new St.Bin({style_class: 'islet-canvas-frame', x_expand: true, y_expand: true});
+        this._canvasFrame = new St.BoxLayout({style_class: 'islet-sketch', x_expand: true, y_expand: true});
+        this._tools = new St.BoxLayout({...vertical(), style_class: 'islet-segment islet-tool-column', y_align: Clutter.ActorAlign.START});
+        this._toolButtons = new Map();
+        for (const [id, iconName, name] of TOOLS) {
+            const b = iconButton(iconName, name(), () => {
+                this._canvas.tool = id;
+                this._syncTools();
+            }, 'islet-tool', 14);
+            this._toolButtons.set(id, b);
+            this._tools.add_child(b);
+        }
+        this._canvasFrame.add_child(this._tools);
+        const paper = new St.Bin({style_class: 'islet-canvas-frame', x_expand: true, y_expand: true, clip_to_allocation: true});
         this._canvas = new Canvas();
         this._canvas.connect('changed', () => this._store.changed(this._note));
-        this._canvasFrame.set_child(this._canvas);
+        paper.set_child(this._canvas);
+        this._canvasFrame.add_child(paper);
         this._empty = new St.BoxLayout({...vertical(), style_class: 'islet-empty', x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this._empty.add_child(icon('islet:note', 32, 'islet-empty-icon'));
@@ -555,17 +568,6 @@ export class NotesTab {
         this._toolbar.destroy_all_children();
         const note = this._note;
         if (note?.kind === 'sketch') {
-            const tools = new St.BoxLayout({style_class: 'islet-segment'});
-            this._toolButtons = new Map();
-            for (const [id, iconName, name] of TOOLS) {
-                const b = iconButton(iconName, name(), () => {
-                    this._canvas.tool = id;
-                    this._syncTools();
-                }, 'islet-tool', 14);
-                this._toolButtons.set(id, b);
-                tools.add_child(b);
-            }
-            this._toolbar.add_child(tools);
             const colors = new St.BoxLayout({style_class: 'islet-colors'});
             this._colorButtons = new Map();
             for (const rgb of COLORS) {

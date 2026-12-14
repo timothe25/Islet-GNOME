@@ -212,8 +212,12 @@ export const Island = GObject.registerClass({
         const colors = this._theme.colors;
         const bg = mixColor(Palette.pill, colors.bg, o);
         bg[3] = a;
-        const border = this._theme.dark ? `rgba(255,255,255,${(0.07 * o).toFixed(3)})` : `rgba(0,0,0,${(0.08 * o).toFixed(3)})`;
-        this.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${o > 0.01 ? 1 : 0}px solid ${border};`);
+        // A hairline: the closed pill stays readable on a black top bar.
+        const closedEdge = 0.1 * a * (1 - o);
+        const border = this._theme.dark || o < 0.5
+            ? `rgba(255,255,255,${(closedEdge + 0.07 * o).toFixed(3)})`
+            : `rgba(0,0,0,${(0.08 * o).toFixed(3)})`;
+        this.set_style(`background-color: ${cssColor(bg)}; border-radius: ${Math.round(r)}px; border: ${a > 0.01 ? 1 : 0}px solid ${border};`);
 
         const width = Math.round(w), height = Math.round(h);
         if (this._compactLayer.visible) {

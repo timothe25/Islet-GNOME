@@ -29,7 +29,7 @@ export class TimerTab {
         this.actor.add_child(dial);
 
         const side = new St.BoxLayout({...vertical(), x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'islet-timer-side'});
-        const grid = new St.Widget({layout_manager: new Clutter.GridLayout({column_homogeneous: true, row_homogeneous: true}),
+        const grid = new St.Widget({layout_manager: new Clutter.GridLayout({column_homogeneous: true, row_homogeneous: true, column_spacing: 8, row_spacing: 8}),
             style_class: 'islet-presets', x_expand: true});
         const layout = grid.layout_manager;
         PRESETS.forEach((minutes, i) => {

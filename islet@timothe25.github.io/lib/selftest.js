@@ -3,6 +3,7 @@
 // ISLET_SELFTEST=<folder>, every island state is shown in turn and saved as a PNG
 // in that folder, then the shell quits. The CI runs this in a headless GNOME Shell.
 
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -11,6 +12,8 @@ import Cairo from 'cairo';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
+
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {Controller} from './controller.js';
 
@@ -106,7 +109,70 @@ export async function run(controller, dir) {
         Main.overview.hide();
         await wait(1200);
         note(`GNOME Shell ${Config.PACKAGE_VERSION}, scale ${scale}, monitor ${monitor.width}x${monitor.height}`);
+        note(`language ${GLib.get_language_names().join(',')}: “Home” → “${_('Home')}”`);
+        // GNOME's own start-up notifications (privileged user…) would sit in the way.
+        controller._banners = [];
+        controller._dismissBanner();
+        await wait(800);
         await shot('01-idle', 60);
+
+        // Real input: hover, click to open, click outside to close, right click.
+        await step('input', async () => {
+            const seat = Clutter.get_default_backend().get_default_seat();
+            const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+            const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+            const t = () => GLib.get_monotonic_time();
+            const click = async (x, y, button = Clutter.BUTTON_PRIMARY) => {
+                pointer.notify_absolute_motion(t(), x, y);
+                await wait(120);
+                pointer.notify_button(t(), button, Clutter.ButtonState.PRESSED);
+                await wait(60);
+                pointer.notify_button(t(), button, Clutter.ButtonState.RELEASED);
+                await wait(700);
+            };
+            const key = async (...keyvals) => {
+                for (const k of keyvals)
+                    keyboard.notify_keyval(t(), k, Clutter.KeyState.PRESSED);
+                for (const k of [...keyvals].reverse())
+                    keyboard.notify_keyval(t(), k, Clutter.KeyState.RELEASED);
+                await wait(500);
+            };
+            const expect = (what, ok) => note(`${ok ? 'ok' : 'FAILED'}: ${what}`);
+            const clock = Main.panel.statusArea.dateMenu._clockDisplay;
+            const [cx, cy] = clock.get_transformed_position();
+            const [cw, ch] = clock.get_transformed_size();
+            const center = [cx + cw / 2, cy + ch / 2];
+
+            pointer.notify_absolute_motion(t(), ...center);
+            await wait(400);
+            expect('hovering the clock lights GNOME’s pill',
+                Main.panel.statusArea.dateMenu.has_style_pseudo_class('hover'));
+            await shot('01b-idle-hover', 60);
+
+            await click(...center);
+            expect('a click on the clock opens the island', controller.island.state === 'open');
+            await click(monitor.x + 200, monitor.y + 700);
+            expect('a click outside closes it', controller.island.state !== 'open');
+
+            await click(...center, Clutter.BUTTON_SECONDARY);
+            const menu = Main.panel.statusArea.dateMenu.menu;
+            expect('a right click opens GNOME’s calendar', menu.isOpen);
+            menu.close();
+            await wait(500);
+
+            // Quick note shortcut, typing, Escape.
+            await key(Clutter.KEY_Control_L, Clutter.KEY_Alt_L, Clutter.KEY_n);
+            expect('Ctrl+Alt+N opens a quick note', controller.island.state === 'open' && controller.panel.current === 'notes');
+            for (const c of 'Hello')
+                await key(c.charCodeAt(0));
+            const typed = controller.notes.notes[0]?.text ?? '';
+            expect(`typing goes into the note (“${typed}”)`, typed === 'Hello');
+            await key(Clutter.KEY_Escape);
+            expect('Escape closes the island', controller.island.state !== 'open');
+            controller.notes.remove(controller.notes.notes[0]);
+            pointer.notify_absolute_motion(t(), monitor.x + 300, monitor.y + 600);
+            await wait(300);
+        });
 
         // Now playing.
         const player = new FakePlayer();
@@ -179,6 +245,7 @@ export async function run(controller, dir) {
                 preview: '## Installation\n\ngnome-extensions install islet.zip'};
             claude.emit('account');
             claude.emit('changed');
+            controller.panel.tab('claude')._syncPermission();
         });
 
         // Every tab, dark then light.

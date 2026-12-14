@@ -25,7 +25,7 @@ export const OpenPanel = GObject.registerClass({
         this._header.add_child(this._tabBar);
         this._title = new St.Label({style_class: 'islet-panel-title', y_align: Clutter.ActorAlign.CENTER});
         this._header.add_child(this._title);
-        this._header.add_child(iconButton('emblem-system-symbolic', _('Islet Settings'), () => this.emit('settings')));
+        this._header.add_child(iconButton('islet:gear', _('Islet Settings'), () => this.emit('settings')));
         this.add_child(this._header);
 
         this._stack = new St.Widget({style_class: 'islet-page-stack', x_expand: true, y_expand: true,

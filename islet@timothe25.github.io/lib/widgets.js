@@ -231,11 +231,15 @@ class IsletLevelBar extends St.Widget {
 
     set value(v) {
         this._value = Math.max(0, Math.min(1, v));
-        const target = Math.round(this._width * Math.min(1, this._value));
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const target = Math.round(this._width * scale * Math.min(1, this._value));
         if (this._fill.width === target)
             return;
         this._fill.remove_all_transitions();
-        this._fill.ease({width: target, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        if (this._fill.mapped)
+            this._fill.ease({width: target, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        else
+            this._fill.width = target;
     }
 
     get value() {

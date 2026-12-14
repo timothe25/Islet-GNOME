@@ -469,8 +469,6 @@
 }
 
 .islet-presets {
-  spacing-rows: 8px;
-  spacing-columns: 8px;
 }
 
 .islet-preset {
@@ -873,3 +871,38 @@
 .islet-light .islet-color-dot { border-color: rgba(0, 0, 0, 0.12); }
 .islet-light .islet-color-dot:checked { border-color: #16161a; }
 .islet-light .islet-permission-preview { background-color: rgba(0, 0, 0, 0.05); }
+
+/* Sliders inside the island */
+.islet-open .slider {
+  -barlevel-height: 4px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.16);
+  -barlevel-active-background-color: #fff;
+  -barlevel-border-width: 0;
+  -slider-handle-radius: 7px;
+  -slider-handle-border-width: 0;
+  color: #fff;
+}
+
+.islet-light .slider {
+  -barlevel-background-color: rgba(0, 0, 0, 0.12);
+  -barlevel-active-background-color: #16161a;
+  color: #16161a;
+}
+
+.islet-light .islet-button.islet-accent-button {
+  background-color: #3584e4;
+  color: #fff;
+}
+
+/* Sketch: tool palette beside the paper */
+.islet-sketch {
+  spacing: 6px;
+}
+
+.islet-tool-column {
+  padding: 2px;
+}
+
+.islet-tool-column .islet-tool {
+  padding: 5px;
+}
