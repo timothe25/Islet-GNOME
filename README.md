@@ -76,6 +76,22 @@ Chaque bouton « Copier » confirme d'une coche verte animée.
 
 ![Thème clair](docs/images/open-light.png)
 
+### Liquid Glass
+
+| Sombre | Clair |
+|---|---|
+| ![Liquid Glass, thème sombre](docs/images/glass-dark.png) | ![Liquid Glass, thème clair](docs/images/glass-light.png) |
+
+Dans **Réglages → Apparence → Matière**, choisissez **Liquid Glass** : l'île ouverte et les bannières deviennent une plaque de verre posée sur ce qu'il y a derrière (fenêtres comprises).
+
+- **Givre** : l'arrière-plan est flouté par le flou gaussien de GNOME, avec des couleurs plus vives.
+- **Bord-lentille** : vers le bord, le verre courbe la lumière, l'arrière-plan glisse et grossit comme à travers une tranche épaisse, avec une légère dispersion des couleurs.
+- **Lumière** : un reflet spéculaire court le long du bord et s'oriente vers le pointeur, avec un liseré lumineux et un bord opposé plus sombre pour la profondeur.
+- **Forme** : calculée image par image dans un shader, le verre se déforme avec l'île à chaque ouverture, sans coins crénelés.
+- L'île fermée reste noire, comme le logement d'une caméra.
+
+![Bannière en Liquid Glass](docs/images/glass-banner.png)
+
 ## Installation
 
 Il faut **GNOME 46 ou plus récent** (Ubuntu 24.04+, Fedora 40+, Debian 13+, Arch, openSUSE Tumbleweed…), en Wayland ou X11.
@@ -127,7 +143,7 @@ Les réglages s'ouvrent avec la roue dentée de l'île, ou dans l'application **
 ## Réglages
 
 - **Général** : ce qu'ouvre un clic sur l'horloge (l'île ou le calendrier de GNOME), raccourcis, et le choix de remplacer ou non les fenêtres de volume et les bannières de GNOME.
-- **Apparence** : style clair, sombre ou comme GNOME, couleur d'accent (pochette en cours, accent de GNOME ou une des 9 teintes), taille de l'île ouverte, animations (douces, standard, vives ; « Réduire les animations » de GNOME est respecté), ordre et visibilité des onglets.
+- **Apparence** : matière (opaque ou **Liquid Glass**), style clair, sombre ou comme GNOME, couleur d'accent (pochette en cours, accent de GNOME ou une des 9 teintes), taille de l'île ouverte, animations (douces, standard, vives ; « Réduire les animations » de GNOME est respecté), ordre et visibilité des onglets.
 - **Activités** : chaque activité s'active une par une.
 - **Claude** : modèle (Opus 5.5, Sonnet 5.5, Haiku 5.5), profondeur des réponses, et ce que Claude peut faire sans demander.
 

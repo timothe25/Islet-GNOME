@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.1.0 – 2026-12-14
+
+- **Liquid Glass** (Réglages → Apparence → Matière) : l'île ouverte et les bannières deviennent une plaque de verre sur ce qu'il y a derrière, fenêtres comprises. Givre par le flou gaussien de GNOME, bord-lentille qui courbe et grossit l'arrière-plan avec une légère dispersion des couleurs, reflet spéculaire qui s'oriente vers le pointeur, liseré lumineux, forme calculée dans un shader et déformée image par image avec l'île. GNOME 46 à 51.
+- **Lecteur** : à l'ouverture de l'île, le titre, la durée et la position sont relus auprès du lecteur. Certains lecteurs (navigateurs notamment) n'annoncent pas toujours le changement de morceau, d'où des durées fausses ; les durées invalides (flux en direct) affichent « –:–– ».
+- **Captures du README** nettes : prises en haute résolution (×2) par les tests automatiques.
+
 ## 1.0.3 – 2026-12-14
 
 - **Dépôt en français** : README, journal des modifications, notes de version, script d'installation, modèles de tickets et guide de contribution.

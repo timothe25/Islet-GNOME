@@ -1,7 +1,7 @@
 {
   "uuid": "islet@timothe25.github.io",
   "name": "Islet",
-  "description": "Une Dynamic Island pour GNOME, née de l'horloge de la barre du haut.\n\nAutour de l'heure : lecture en cours (tous les lecteurs MPRIS), volume et luminosité, recharge, appareils Bluetooth, minuteur, Claude au travail. Des bannières pour les notifications, les nouveaux morceaux, les captures et la fin du minuteur. Un clic sur l'horloge ouvre l'île : lecteur et semaine, notifications, notes et croquis (Ctrl+Alt+N), son et luminosité avec une pipette (Ctrl+Alt+C), Claude (via Claude Code et votre compte Claude), minuteur et capture d'écran. Le clic droit garde le calendrier de GNOME.",
+  "description": "Une Dynamic Island pour GNOME, née de l'horloge de la barre du haut.\n\nAutour de l'heure : lecture en cours (tous les lecteurs MPRIS), volume et luminosité, recharge, appareils Bluetooth, minuteur, Claude au travail. Des bannières pour les notifications, les nouveaux morceaux, les captures et la fin du minuteur. Un clic sur l'horloge ouvre l'île : lecteur et semaine, notifications, notes et croquis (Ctrl+Alt+N), son et luminosité avec une pipette (Ctrl+Alt+C), Claude (via Claude Code et votre compte Claude), minuteur et capture d'écran. Le clic droit garde le calendrier de GNOME. Mode Liquid Glass en option.",
   "shell-version": [
     "46",
     "47",
@@ -13,5 +13,5 @@
   "url": "https://github.com/timothe25/Islet-GNOME",
   "settings-schema": "org.gnome.shell.extensions.islet",
   "gettext-domain": "islet",
-  "version-name": "1.0.3"
+  "version-name": "1.1.0"
 }
